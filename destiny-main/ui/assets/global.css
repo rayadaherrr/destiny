@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Global layer: design tokens, Streamlit chrome removal, cursor, curtain.
+   Injected once per run with st.html (light DOM). Component styles live in
+   their own shadow roots and read the tokens below through inheritance.
+   ========================================================================== */
+:root {
+  --ink: #131211;
+  --ink-2: #2a2825;
+  --paper: #EEEAE2;
+  --paper-2: #E5E0D6;
+  --paper-3: #D9D3C7;
+  --muted: #77726A;
+  --line: rgba(19, 18, 17, .14);
+  --line-strong: rgba(19, 18, 17, .32);
+  --accent: #FF4D17;
+  --good: #2F7A4F;
+  --warn: #B8471F;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --pad: clamp(18px, 4.2vw, 72px);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+}
+
+/* ---------------------------------------------------------------- remove the Streamlit look */
+header[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stAppDeployButton"],
+#MainMenu, footer { display: none !important; }
+
+html, body, .stApp { background: var(--paper) !important; color: var(--ink); }
+.stApp { font-family: var(--sans); }
+section[data-testid="stMain"] { overscroll-behavior: none; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+.stMainBlockContainer, [data-testid="stMainBlockContainer"] { padding: 0 !important; max-width: none !important; }
+[data-testid="stVerticalBlock"] { gap: 0 !important; }
+.stElementContainer { margin: 0 !important; }
+[data-testid="stBidiComponentIsolated"] { width: 100%; }
+/* Streamlit fades "stale" elements during a rerun. The components show their own pending states instead. */
+[data-stale="true"] { opacity: 1 !important; transition: none !important; }
+::selection { background: var(--accent); color: var(--paper); }
+
+/* Thin progress line while Python is running (submit, price, save...). */
+.stApp::after {
+  content: ""; position: fixed; left: 0; top: 0; height: 2px; width: 100%; z-index: 2147482500;
+  background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); opacity: 0;
+  transition: opacity .4s ease, transform .6s var(--ease-out); pointer-events: none;
+}
+.stApp[data-test-script-state="running"]::after { opacity: 1; animation: d-progress 2.4s var(--ease-out) forwards; }
+@keyframes d-progress { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
+
+/* Hide the app until the runtime has put the preloader curtain up (failsafe: show after 3s). */
+html:not(.d-ready) .stApp { opacity: 0; animation: d-failsafe 0s 3s forwards; }
+@keyframes d-failsafe { to { opacity: 1; } }
+
+/* ---------------------------------------------------------------- Lenis */
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------------------------------------------------------------- custom cursor */
+html.d-cursor-on, html.d-cursor-on * { cursor: none !important; }
+html.d-cursor-on { --d-c-default: none; --d-c-pointer: none; --d-c-text: none; }
+.d-cursor { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; opacity: 0; transition: opacity .3s ease; }
+.d-cursor__ring, .d-cursor__dot { position: absolute; left: 0; top: 0; color: #fff; mix-blend-mode: difference; will-change: transform; }
+.d-cursor__ring { width: 34px; height: 34px; border-radius: 50%; border: 1px solid currentColor; }
+.d-cursor__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.d-cursor__badge {
+  position: absolute; left: 0; top: 0; width: 88px; height: 88px; border-radius: 50%; background: var(--accent);
+  display: grid; place-items: center; transform: scale(0); will-change: transform;
+  box-shadow: 0 18px 40px -18px rgba(19, 18, 17, .6);
+}
+.d-cursor__label { color: var(--paper); font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; opacity: 0; }
+
+/* ---------------------------------------------------------------- page curtain / preloader */
+.d-curtain {
+  position: fixed; inset: 0; z-index: 2147482000; background: var(--ink); color: var(--paper);
+  display: grid; place-items: center; pointer-events: none; visibility: hidden;
+}
+.d-curtain__inner { position: absolute; inset: 0; display: grid; place-items: center; }
+.d-curtain__label {
+  font: italic 400 clamp(64px, 13vw, 220px)/.9 var(--serif); letter-spacing: -.03em;
+}
+.d-curtain__count {
+  position: absolute; right: var(--pad); bottom: calc(var(--pad) * .6);
+  font: 400 clamp(14px, 1.3vw, 18px)/1 var(--mono); letter-spacing: .08em; opacity: .7;
+}
+html.d-reduced .d-curtain { display: none; }

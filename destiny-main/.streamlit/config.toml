@@ -1,0 +1,14 @@
+# Matches the redesign, so the page never flashes Streamlit's default theme before the styles load.
+[theme]
+base = "light"
+backgroundColor = "#EEEAE2"
+secondaryBackgroundColor = "#E5E0D6"
+textColor = "#131211"
+primaryColor = "#FF4D17"
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false

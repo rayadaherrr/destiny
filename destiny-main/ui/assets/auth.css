@@ -1,0 +1,42 @@
+.hero {
+  position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto;
+  overflow: hidden; background: var(--paper);
+}
+.atlas {
+  position: absolute; inset: -40px -40px -40px 18%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+}
+.atlas__svg { width: 100%; height: 100%; display: block; }
+.layer { will-change: translate; }
+.layer--land path { fill: var(--paper-2); stroke: none; }
+.layer--lines line { stroke: var(--line-strong); stroke-width: .8; opacity: .8; }
+.layer--dots circle { fill: var(--ink); }
+.layer--dots circle.home { fill: var(--accent); }
+.layer--dots text { font: 500 9px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+
+.top { position: relative; display: flex; justify-content: space-between; gap: 24px; padding-top: 26px; }
+.top sup { font-size: 8px; }
+.grid {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, .8fr);
+  align-items: end; gap: clamp(32px, 6vw, 120px); padding-block: clamp(48px, 9vh, 120px);
+}
+.headline { font-size: clamp(56px, 9.2vw, 168px); }
+.headline em { color: var(--accent); }
+
+.panel {
+  position: relative; padding: clamp(24px, 2.6vw, 40px); border-radius: 22px;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(19, 18, 17, .25);
+}
+.form { display: grid; gap: 22px; margin-top: 26px; }
+.msg:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 6px; }
+.actions__note { max-width: 22ch; }
+
+.bottom { position: relative; display: flex; justify-content: space-between; padding-bottom: 24px; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; align-items: start; }
+  .top__right, .scrollhint { display: none; }
+}

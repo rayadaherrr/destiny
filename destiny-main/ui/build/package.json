@@ -1,0 +1,15 @@
+{
+  "name": "destiny-atlas-build",
+  "private": true,
+  "description": "Rebuilds ui/assets/atlas.json (the map geometry). Only needed when cities move outside the current map.",
+  "type": "module",
+  "scripts": {
+    "atlas": "node make_atlas.mjs ../assets/atlas.json ../../data/cities.json"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.1",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "world-atlas": "^2.0.2"
+  }
+}
