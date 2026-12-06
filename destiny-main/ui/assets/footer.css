@@ -1,0 +1,17 @@
+.foot { background: var(--ink); color: var(--paper); padding-bottom: 28px; overflow: hidden; margin-top: clamp(80px, 12vw, 180px); }
+.foot .k { color: color-mix(in srgb, var(--paper) 60%, transparent); }
+.marquee { border-bottom: 1px solid rgba(238, 234, 226, .14); padding: 22px 0; overflow: hidden; }
+.marquee__track { display: inline-flex; white-space: nowrap; gap: 28px; will-change: transform; }
+.marquee__track span { font: italic 400 clamp(28px, 3vw, 44px)/1 var(--serif); }
+.marquee__track i { font-style: normal; color: var(--accent); align-self: center; }
+.foot__main { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: clamp(60px, 10vw, 140px); padding-bottom: 40px; }
+.foot__title { font-size: clamp(72px, 15vw, 260px); }
+.foot__title em { color: var(--accent); }
+.top-btn {
+  flex: none; width: clamp(84px, 9vw, 128px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; background: var(--paper); color: var(--ink); font: 400 28px/1 var(--sans);
+  margin-bottom: 1.4vw;
+}
+.top-btn span { display: inline-block; }
+.foot__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 22px; border-top: 1px solid rgba(238, 234, 226, .14); margin-inline: var(--pad); padding-inline: 0; }
+@media (prefers-reduced-motion: reduce) { .marquee__track { transform: none !important; } }
