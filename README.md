@@ -59,7 +59,9 @@ uv run streamlit run app.py        # the web app
 |---|---|
 | `config.py` | model, temperature, key. Everything you tune lives here |
 | `hello_ai.py` | one API call, nothing around it |
-| `app.py` | Streamlit chat interface |
+| `app.py` | entry point: login gate, navigation, page shell |
+| `views/` | the two pages (profile, trip finder): gather data, handle actions |
+| `ui/` | the interface: Streamlit custom components (HTML/CSS/JS), motion runtime. See `docs/FRONTEND.md` |
 | `check_setup.py` | environment diagnostic |
 | `.env` | your key. Never reaches GitHub |
 

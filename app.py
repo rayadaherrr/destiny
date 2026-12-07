@@ -1,59 +1,65 @@
 import streamlit as st
 
 import db
+from tools import load_cities
+from ui import components as ui
 
-st.set_page_config(page_title="Destiny", page_icon="✈️", layout="centered")
+st.set_page_config(page_title="Destiny", page_icon="✈️", layout="wide",
+                   initial_sidebar_state="collapsed")
 db.init_db()   # creates destiny.db and the tables the first time
+ui.runtime()   # global styles + motion runtime (cursor, smooth scroll, animations)
+
+cities = load_cities()
 
 
-def login_screen():
-    st.title("Destiny ✈️")
-    st.caption("Log the trips you took, rate them, and find your next one.")
-    tab_in, tab_up = st.tabs(["Log in", "Create account"])
-
-    with tab_in:
-        with st.form("login_form"):
-            username = st.text_input("Username")
-            password = st.text_input("Password", type="password")
-            submitted = st.form_submit_button("Log in")
-        if submitted:
-            user_id = db.login(username, password)
-            if user_id:
-                st.session_state.user_id = user_id
-                st.rerun()
-            else:
-                st.error("Wrong username or password.")
-
-    with tab_up:
-        with st.form("signup_form"):
-            new_username = st.text_input("Choose a username")
-            new_password = st.text_input("Choose a password (6+ characters)", type="password")
-            created = st.form_submit_button("Create account")
-        if created:
-            user_id, error = db.create_user(new_username, new_password)
-            if error:
-                st.error(error)
-            else:
-                st.session_state.user_id = user_id
-                st.rerun()
+def handle_auth():
+    """The auth component submitted. Same checks as before: all of them live in db.py."""
+    submitted = ui.value("d-auth", "submit") or {}
+    username = submitted.get("username", "")
+    password = submitted.get("password", "")
+    st.session_state.auth_nonce = submitted.get("nonce")
+    if submitted.get("mode") == "signup":
+        user_id, error = db.create_user(username, password)
+    else:
+        user_id = db.login(username, password)
+        error = None if user_id else "Wrong username or password."
+    if user_id:
+        st.session_state.user_id = user_id
+        st.session_state.pop("auth_error", None)
+    else:
+        st.session_state.auth_error = error
 
 
 # --- Gate: nobody gets past this point without logging in ---
 if "user_id" not in st.session_state:
-    login_screen()
+    ui.auth(
+        error=st.session_state.get("auth_error"),
+        nonce=st.session_state.get("auth_nonce"),
+        cities=[{"id": c.id, "name": c.name, "lat": c.lat, "lon": c.lon} for c in cities],
+        on_submit=handle_auth,
+    )
     st.stop()
 
 user = db.get_user(st.session_state.user_id)
-
-with st.sidebar:
-    st.write(f"Logged in as **@{user['username']}**")
-    if st.button("Log out"):
-        st.session_state.clear()
-        st.rerun()
+if user is None:                      # the account no longer exists (e.g. the database was reset)
+    st.session_state.clear()
+    st.rerun()
 
 # --- The two options ---
-navigation = st.navigation([
-    st.Page("views/profile.py", title="My profile", icon="👤"),
-    st.Page("views/trip_finder.py", title="Trip finder", icon="🧭"),
-])
-navigation.run()
+PAGES = {
+    "profile": st.Page("views/profile.py", title="Profile", url_path="profile", default=True),
+    "finder": st.Page("views/trip_finder.py", title="Trip finder", url_path="finder"),
+}
+current = st.navigation(list(PAGES.values()), position="hidden")
+page_id = next(key for key, page in PAGES.items() if page.title == current.title)
+
+nav = ui.shell(username=user["username"], page=page_id,
+               pages=[{"id": key, "title": page.title} for key, page in PAGES.items()])
+if nav.navigate in PAGES and nav.navigate != page_id:
+    st.switch_page(PAGES[nav.navigate])
+if nav.logout:
+    st.session_state.clear()
+    st.rerun()
+
+current.run()
+ui.footer(page_id, [c.name for c in cities if c.id != "lisbon"])

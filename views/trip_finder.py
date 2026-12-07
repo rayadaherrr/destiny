@@ -1,18 +1,23 @@
+"""
+Trip finder: describe a trip (Gemini reads it), or pick a city on the map.
+
+The logic is the same as before: extract_request() turns text into a TripRequest,
+find_trips() prices every city, map_rows() colours the map. This file only turns
+their results into plain data for the finder component and handles its actions.
+"""
 import datetime
 
-import pandas as pd
-import plotly.express as px
 import streamlit as st
 
 import config
 import db
-from extraction import extract_request
 from travel import travel_between
 from pricing import estimate_cost
 from schemas import TripRequest
 from tools import find_trips, load_cities
+from ui import components as ui
 
-st.title("Trip finder")
+KEY = "d-finder"   # the component's key: its actions are read from st.session_state[KEY]
 
 cities = load_cities()
 by_id = {c.id: c for c in cities}
@@ -32,55 +37,63 @@ COLOR_MODES = {
     "Travel Time from Origin": ("hours", True, "Travel time (green = faster)"),
 }
 
-
-# ------------------------------------------------------------ helpers
-def my_rating(city_id):
-    """Average of the ratings the logged-in user gave this city, or None."""
-    ratings = [t["rating"] for t in db.user_trips(my_id) if t["city_id"] == city_id]
-    return sum(ratings) / len(ratings) if ratings else None
-
-
-def show_card(t, budget):
-    city = by_id[t["city_id"]]
-    with st.container(border=True):
-        st.subheader(t["city_name"])
-        st.caption(city.description)
-        word = "person" if t["people"] == 1 else "people"
-        st.write(f"{t['nights']} nights · {t['people']} {word} · {t['season']} season · "
-                 f"{t['travel_hours']:g} h by {t['travel_mode']} · tags: {', '.join(t['tags'])}")
-        mine = my_rating(t["city_id"])
-        if mine:
-            st.caption(f"⭐ You rated {t['city_name']} {mine:.0f}/5 on a past trip")
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Travel", f"€{t['travel_eur']:.0f}")
-        c2.metric("Stay", f"€{t['stay_eur']:.0f}")
-        c3.metric("Food", f"€{t['food_eur']:.0f}")
-        c4.metric("Activities", f"€{t['activities_eur']:.0f}")
-
-        total = t["total_eur"]
-        if budget is None:
-            st.info(f"Total about €{total:.0f} per person")
-        elif total <= budget:
-            st.success(f"Total about €{total:.0f} per person: fits your budget")
-        else:
-            st.warning(f"Total about €{total:.0f} per person: €{total - budget:.0f} over budget")
+EXAMPLES = [
+    "Me and 2 friends, 10 to 15 June, 500 euros each, great food, cheaper than Barcelona",
+    "Somewhere warm with beaches, max 3 hours away",
+    "A weekend of museums and architecture in Vienna, 2 people",
+    "From Madrid, nightlife and good food, 400 euros",
+]
 
 
-def show_trips(request):
-    """Search with the same tool the agent will use, then draw one card per result."""
+# ------------------------------------------------------------ helpers (same rules as before)
+def my_ratings():
+    """city_id -> average of the ratings the logged-in user gave it (one database query)."""
+    ratings = {}
+    for trip in db.user_trips(my_id):
+        ratings.setdefault(trip["city_id"], []).append(trip["rating"])
+    return {city_id: sum(r) / len(r) for city_id, r in ratings.items()}
+
+
+def city_info(city):
+    return {"id": city.id, "name": city.name, "country": city.country, "lat": city.lat, "lon": city.lon,
+            "description": city.description, "tags": list(city.tags), "climate": city.climate.model_dump()}
+
+
+def trip_card(t, budget, mine):
+    """One result card: the old show_card(), as data."""
+    total = t["total_eur"]
+    if budget is None:
+        status, text = "info", f"Total about €{total:.0f} per person"
+    elif total <= budget:
+        status, text = "fits", f"Total about €{total:.0f} per person: fits your budget"
+    else:
+        status, text = "over", f"Total about €{total:.0f} per person: €{total - budget:.0f} over budget"
+    rating = mine.get(t["city_id"])
+    return {
+        "city": city_info(by_id[t["city_id"]]),
+        "nights": t["nights"], "people": t["people"], "season": t["season"],
+        "travel_hours": t["travel_hours"], "travel_mode": t["travel_mode"], "tags": t["tags"],
+        "travel_eur": t["travel_eur"], "stay_eur": t["stay_eur"],
+        "food_eur": t["food_eur"], "activities_eur": t["activities_eur"], "total_eur": total,
+        "status": status, "status_text": text,
+        "my_rating": round(rating) if rating else None,
+    }
+
+
+def trips_for(request):
+    """Search with the same tool the agent will use (the old show_trips(), as data)."""
     result = find_trips(request)
     if not result["found"]:
-        for problem in result.get("problems", []):
-            st.warning(problem)
-        if not result.get("problems"):
-            st.info("No city matches every limit. Try relaxing one.")
-        return
-    for trip in result["trips"]:
-        show_card(trip, request.budget_per_person_eur)
+        problems = result.get("problems", [])
+        return {"found": False, "problems": problems,
+                "note": None if problems else "No city matches every limit. Try relaxing one."}
+    mine = my_ratings()
+    return {"found": True, "budget": request.budget_per_person_eur,
+            "trips": [trip_card(t, request.budget_per_person_eur, mine) for t in result["trips"]]}
 
 
-def show_understood(r):
+def understood(r):
+    """What Gemini understood, as short parts (the old show_understood())."""
     parts = [f"{r.people} {'person' if r.people == 1 else 'people'}"]
     if r.destination:
         parts.append(f"to {r.destination.title()}")
@@ -96,7 +109,9 @@ def show_understood(r):
         parts.append(f"max {r.max_travel_hours:g} h away")
     if r.cheaper_than:
         parts.append(f"cheaper than {r.cheaper_than.title()}")
-    st.markdown("**I understood:** " + " · ".join(parts))
+    if r.origin and r.origin != "lisbon":
+        parts.append(f"from {r.origin.title()}")
+    return parts
 
 
 def map_rows(cities_to_show, color_mode):
@@ -143,120 +158,111 @@ def map_rows(cities_to_show, color_mode):
     return rows
 
 
-tab_prompt, tab_map = st.tabs(["✍️ Describe your trip", "🗺️ Pick on the map"])
+# ------------------------------------------------------------ actions (run before the page re-renders)
+def on_prompt():
+    """Option 1: the user described a trip. One Gemini call turns it into a TripRequest."""
+    submitted = ui.value(KEY, "prompt") or {}
+    text = (submitted.get("text") or "").strip()
+    st.session_state.prompt_nonce = submitted.get("nonce")
+    st.session_state.prompt_error = None
+    if not text:
+        return
+    st.session_state.prompt_text = text
+    try:
+        # Imported here, not at the top: extraction.py creates the Gemini client on import,
+        # which raises when there is no key, and the page should show the "no API key" message instead.
+        from extraction import extract_request
+        st.session_state.prompt_request = extract_request(text)
+    except Exception as e:
+        st.session_state.prompt_error = {"title": f"Gemini call failed: {type(e).__name__}",
+                                         "detail": str(e)[:300]}
 
-# ------------------------------------------------------------ option 1: describe it
-with tab_prompt:
-    if not config.API_KEY:
-        st.error("No API key found. Fill in the GOOGLE_API_KEY line of your .env file.")
-    else:
-        with st.form("prompt_form"):
-            text = st.text_area(
-                "What kind of trip do you want?",
-                placeholder="Me and 2 friends, 10 to 15 June, 500 euros each, "
-                            "great food, cheaper than Barcelona",
-            )
-            submitted = st.form_submit_button("Find trips")
-        if submitted and text.strip():
-            try:
-                with st.spinner("Reading your request..."):
-                    st.session_state.prompt_request = extract_request(text)
-            except Exception as e:
-                st.error(f"Gemini call failed: {type(e).__name__}")
-                st.caption(str(e)[:300])
-        request = st.session_state.get("prompt_request")
-        if request:
-            show_understood(request)
-            show_trips(request)
 
-# ------------------------------------------------------------ option 2: pick on the map
-with tab_map:
-    st.subheader("Explore Destinations")
+def on_price():
+    """Option 2: price a trip to the city picked on the map."""
+    form = ui.value(KEY, "price") or {}
+    st.session_state.price_nonce = form.get("nonce")
+    city_id = form.get("city")
+    if city_id not in by_id:
+        return
 
-    with st.expander("Filter and color options", expanded=True):
-        col_f1, col_f2 = st.columns(2)
-        all_tags = sorted({tag for c in cities for tag in c.tags})
-        selected_tags = col_f1.multiselect("Filter by tags/interests", all_tags)
-        color_mode = col_f2.selectbox("Color map by", list(COLOR_MODES), index=0)
+    def as_date(value):
+        try:
+            return datetime.date.fromisoformat(value) if value else None
+        except ValueError:
+            return None
 
-    filtered_cities = [
-        c for c in cities
-        if c.id != BASELINE.origin and (not selected_tags or any(tag in selected_tags for tag in c.tags))
-    ]
-    df = pd.DataFrame(map_rows(filtered_cities, color_mode))
+    try:
+        people = min(max(int(form.get("people") or 1), 1), 20)
+    except (TypeError, ValueError):
+        people = 1
+    try:
+        budget = float(form["budget"]) if form.get("budget") not in (None, "") else None
+    except (TypeError, ValueError):
+        budget = None
+    st.session_state.map_request = TripRequest(
+        origin="lisbon", destination=city_id,
+        start_date=as_date(form.get("start")), end_date=as_date(form.get("end")), people=people,
+        budget_per_person_eur=budget or None,
+        max_travel_hours=None, interests=[], climate_wanted=None, cheaper_than=None,
+    )
 
-    if df.empty:
-        st.warning("No cities match the selected filters.")
-    else:
-        fig = px.scatter_geo(
-            df, lat="lat", lon="lon",
-            color="metric_val", color_continuous_scale="RdYlGn", range_color=[0.0, 1.0],
-            hover_name="city",
-            hover_data={"country": True, "details": True,
-                        "metric_val": False, "lat": False, "lon": False},
-            scope="europe",
-        )
-        fig.update_traces(
-            marker={"size": 16, "line": {"width": 1, "color": "white"}},
-            hovertemplate="<b>%{hovertext}</b><br>%{customdata[0]}<br>%{customdata[1]}<extra></extra>",
-        )
-        fig.update_layout(
-            geo={
-                "bgcolor": "rgba(0,0,0,0)",
-                "showland": True,
-                "landcolor": "#f4f4f6",
-                "subunitcolor": "#ffffff",
-                "countrycolor": "#dcdde1",
-                "fitbounds": "locations",
-                
-            },
-            margin={"l": 0, "r": 0, "t": 0, "b": 0},
-            height=420,
-            coloraxis_colorbar={
-                "title": df["scale_label"].iloc[0],
-                "thickness": 12,
-                "len": 0.6,
-                "y": 0.5,
-                "tickvals": [0, 0.5, 1],
-                "ticktext": ["Low / Worst", "Medium", "High / Best"],
-            },
-        )
 
-        # The key changes with the filters, so an old click can't point at the wrong city
-        map_key = f"europe_map_{color_mode}_{'-'.join(selected_tags)}"
-        event = st.plotly_chart(fig, on_select="rerun", selection_mode="points", key=map_key)
-        points = event.selection.points
-        index = points[0]["point_index"] if points else None
-        map_pick = df.iloc[index]["id"] if index is not None and index < len(df) else None
+def on_selection():
+    pass   # the picked city and the map filters are state values: they are read below
 
-        list_pick = st.selectbox("…or choose from the list", [None] + list(df["id"]),
-                                 format_func=lambda cid: "—" if cid is None else by_id[cid].name)
-        city_id = map_pick or list_pick
 
-        if city_id is None:
-            st.info("Click a city on the map to start.")
-        else:
-            city = by_id[city_id]
-            st.subheader(f"{city.name}, {city.country}")
-            st.caption(city.description)
+# ------------------------------------------------------------ render
+all_tags = sorted({tag for c in cities for tag in c.tags})
+filters = ui.value(KEY, "filters") or {}
+selected_tags = [t for t in (filters.get("tags") or []) if t in all_tags]
+color_mode = filters.get("color") if filters.get("color") in COLOR_MODES else next(iter(COLOR_MODES))
 
-            today = datetime.date.today()
-            with st.form("map_form"):
-                c1, c2 = st.columns(2)
-                start = c1.date_input("Start date", value=today + datetime.timedelta(days=30))
-                end = c2.date_input("End date", value=today + datetime.timedelta(days=35))
-                c3, c4 = st.columns(2)
-                people = c3.number_input("People", min_value=1, max_value=20, value=1)
-                budget = c4.number_input("Budget per person (€)", min_value=0.0, step=50.0,
-                                         value=None, placeholder="no budget")
-                go = st.form_submit_button(f"Price a trip to {city.name}")
-            if go:
-                st.session_state.map_request = TripRequest(
-                    origin="lisbon", destination=city_id,
-                    start_date=start, end_date=end, people=int(people),
-                    budget_per_person_eur=budget or None,
-                    max_travel_hours=None, interests=[], climate_wanted=None, cheaper_than=None,
-                )
-            request = st.session_state.get("map_request")
-            if request and request.destination == city_id:
-                show_trips(request)
+filtered_cities = [
+    c for c in cities
+    if c.id != BASELINE.origin and (not selected_tags or any(tag in selected_tags for tag in c.tags))
+]
+rows = map_rows(filtered_cities, color_mode)
+for row in rows:
+    row["info"] = city_info(by_id[row["id"]])
+
+# One selection for the map and the list, so a map click can't override a later list choice
+city_id = ui.value(KEY, "city")
+if city_id not in {row["id"] for row in rows}:
+    city_id = None
+
+prompt_request = st.session_state.get("prompt_request")
+map_request = st.session_state.get("map_request")
+today = datetime.date.today()
+origin = by_id[BASELINE.origin]
+
+ui.finder(
+    ui.to_json_safe({
+        "api_key": bool(config.API_KEY),
+        "examples": EXAMPLES,
+        "prompt": {
+            "text": st.session_state.get("prompt_text", ""),
+            "nonce": st.session_state.get("prompt_nonce"),
+            "error": st.session_state.get("prompt_error"),
+            "understood": understood(prompt_request) if prompt_request else None,
+            "results": trips_for(prompt_request) if prompt_request else None,
+        },
+        "atlas": {
+            "rows": rows,
+            "modes": [{"id": name, "scale": label} for name, (_, _, label) in COLOR_MODES.items()],
+            "all_tags": all_tags,
+            "filters": {"tags": selected_tags, "color": color_mode},
+            "selected": city_id,
+            "origin": {"id": origin.id, "name": origin.name, "lat": origin.lat, "lon": origin.lon},
+            "defaults": {"start": (today + datetime.timedelta(days=30)).isoformat(),
+                         "end": (today + datetime.timedelta(days=35)).isoformat(), "people": 1},
+            "price_nonce": st.session_state.get("price_nonce"),
+            "results": trips_for(map_request) if map_request and map_request.destination == city_id else None,
+            "request": {
+                "start": map_request.start_date, "end": map_request.end_date,
+                "people": map_request.people, "budget": map_request.budget_per_person_eur,
+            } if map_request and map_request.destination == city_id else None,
+        },
+    }),
+    on_prompt=on_prompt, on_price=on_price, on_city=on_selection, on_filters=on_selection,
+)

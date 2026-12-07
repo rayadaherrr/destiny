@@ -171,3 +171,37 @@ Method every time: **run/test → see something wrong → find the cause → cha
   - **Bug:** Saw: `NameError: name 'NoArguments' is not defined`-risk — the class and function were placed below the `TOOLS` menu that uses them. Fix: moved them above the menu (Python reads top to bottom).
   - **Bug:** Saw: `NameError: name 'say_no' is not defined` (tools.py line 204). Cause: the test lines were pasted at the end of tools.py instead of try_tools.py. Fix: moved them to try_tools.py.
 - **Retest:**  - `try_tools.py` test 7: alex (user 2) → Rome (id 2, 4★) and Barcelona (id 1, 5★); test 8: no user → clear error; tests 1–6 unchanged.
+## 6 December 2026
+
+### Step 18 – Frontend redesign (custom components)
+- **Why:** the default Streamlit look (sidebar, tabs, bordered cards, Plotly map) read as a dashboard, not a product.
+- **Decision:** keep every backend file as it is; only `app.py` and the two views change. The interface moves to
+  Streamlit Custom Components v2 in a new `ui/` folder. Python sends plain data in and receives only real actions
+  (log in, log a trip, delete, save bio, pick a traveller, describe a trip, pick a city, filters, price). Hover,
+  cursor, scroll and tab switches stay in the browser and cause no rerun. Details: `docs/FRONTEND.md`.
+- **Changes:**
+  1. `ui/components.py` + `ui/assets/`: runtime (GSAP, ScrollTrigger, SplitText, Lenis bundled, no CDN), shell, auth, journal, finder, footer.
+  2. `views/trip_finder.py`: `show_card`/`show_trips`/`show_understood` became `trip_card`/`trips_for`/`understood`
+     (same text, returned as data). `map_rows` unchanged. The Plotly map became an SVG map of Europe
+     (Natural Earth, pre-projected in `ui/assets/atlas.json`) with the same three colour modes and tag filter.
+  3. `views/profile.py`: same checks before `db.add_trip`. Because the browser can be bypassed, Python now also checks
+     what the old widgets enforced (rating 1–5, dates not in the future, amount not negative, review ≤ 500 characters, bio ≤ 200).
+  4. Delete now asks for a second click ("Sure? Click again"), like `ASK_FIRST` in `tools.py`.
+  5. `.streamlit/config.toml` (theme colours) and `streamlit>=1.63.0` in `pyproject.toml` (Components v2 API used).
+- **Bug fixed on the way:** map click vs "…or choose from the list" (Step 16). There is now one selection
+  (the component's `city` state) shared by the map and the list, so the last choice always wins.
+- **Bug found (existed before):** with no `GOOGLE_API_KEY`, the Trip finder page crashed with `ValueError: No API key was provided`
+  instead of showing "No API key found", because `extraction.py` creates the Gemini client when it is imported. Fix (in the view only):
+  `extract_request` is imported inside `on_prompt`, so the page loads and shows the message.
+- **Bugs while building:**
+  - Saw: `Cannot set property window of #<Window>`. Cause: GSAP's UMD wrapper does `self.window = …`, which throws inside an
+    ES module (strict mode). Fix: run each library with `this = { window }`.
+  - Saw: preloader stuck at "100". Cause: a CSS `translateY(100%)` on the curtain was read by GSAP as a 900 px offset.
+    Fix: GSAP sets the curtain's transform from the start.
+  - Saw: the cursor never reacted to buttons. Cause: hover events between elements in the same shadow root don't reach `document`.
+    Fix: the runtime also listens on each component's shadow root.
+- **Retest:** headless Chromium (Playwright) through every journey: wrong password, short password on sign-up, sign-up,
+  log a trip (end before start → warning, then saved), delete with confirmation, edit bio, browse a traveller,
+  describe a trip (with Gemini stubbed: success and a 503 error), atlas filter + colour mode + list pick + price
+  (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
+  No console errors.

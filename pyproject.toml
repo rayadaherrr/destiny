@@ -8,5 +8,5 @@ dependencies = [
     "plotly>=7.1.0",
     "pydantic>=2.13.5",
     "python-dotenv>=1.0.0",
-    "streamlit>=1.60.0",
+    "streamlit>=1.63.0",
 ]

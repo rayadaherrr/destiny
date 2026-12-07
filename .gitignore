@@ -22,3 +22,6 @@ Thumbs.db
 
 OLD_duplicate_do_not_use/
 
+
+# Map build tooling (ui/build)
+node_modules/

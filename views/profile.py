@@ -1,104 +1,129 @@
+"""
+Profile page: your trip journal, your bio, and other travellers' journals.
+
+Same data and rules as before (all database work is in db.py). The page only
+gathers plain data for the journal component and handles the actions it sends.
+"""
 import datetime
 
 import streamlit as st
 
 import db
 from tools import load_cities
+from ui import components as ui
 
-st.title("Profile")
+KEY = "d-journal"   # the component's key: its actions are read from st.session_state[KEY]
 
 cities = load_cities()
+by_id = {c.id: c for c in cities}
 city_names = {c.id: c.name for c in cities}
 my_id = st.session_state.user_id
 
 
-def stars(n):
-    return "★" * n + "☆" * (5 - n)
+# ------------------------------------------------------------ data for the component
+def city_info(city_id):
+    """What a poster needs about a city (falls back gracefully for a city we no longer list)."""
+    c = by_id.get(city_id)
+    if c is None:
+        return {"id": city_id, "name": city_id.title(), "country": "", "lat": 0, "lon": 0,
+                "tags": [], "climate": {"summer": "mild"}}
+    return {"id": c.id, "name": c.name, "country": c.country, "lat": c.lat, "lon": c.lon,
+            "tags": list(c.tags), "climate": c.climate.model_dump()}
 
 
-def show_profile(user_id, own):
+def profile_data(user_id, own):
     user = db.get_user(user_id)
     stats = db.user_stats(user_id)
-
-    st.subheader(f"@{user['username']}")
-    if user["bio"]:
-        st.write(user["bio"])
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Trips logged", stats["trips"])
-    c2.metric("Cities", stats["cities"])
-    average = "–" if stats["avg_rating"] is None else f"{stats['avg_rating']:.1f} ★"
-    c3.metric("Average rating", average)
-
-    trips = db.user_trips(user_id)
-    if not trips:
-        st.info("No trips logged yet.")
-    for trip in trips:
-        with st.container(border=True):
-            name = city_names.get(trip["city_id"], trip["city_id"].title())
-            st.markdown(f"**{name}**  {stars(trip['rating'])}")
-            details = []
-            if trip["start_date"] and trip["end_date"]:
-                details.append(f"{trip['start_date']} → {trip['end_date']}")
-            if trip["budget_eur"] is not None:
-                details.append(f"€{trip['budget_eur']:.0f} per person")
-            if details:
-                st.caption(" · ".join(details))
-            if trip["review"]:
-                st.write(trip["review"])
-            if own and st.button("Delete", key=f"delete_{trip['id']}"):
-                db.delete_trip(my_id, trip["id"])
-                st.rerun()
+    trips = []
+    for trip in db.user_trips(user_id):
+        trips.append({
+            "id": trip["id"],
+            "city": city_info(trip["city_id"]),
+            "rating": trip["rating"],
+            "review": trip["review"],
+            "start_date": trip["start_date"],
+            "end_date": trip["end_date"],
+            "budget_eur": trip["budget_eur"],
+        })
+    return {
+        "id": user["id"], "username": user["username"], "bio": user["bio"], "own": own,
+        "stats": {"trips": stats["trips"], "cities": stats["cities"], "avg_rating": stats["avg_rating"]},
+        "trips": trips,
+    }
 
 
-tab_mine, tab_explore = st.tabs(["My trips", "Explore travellers"])
+# ------------------------------------------------------------ actions (run before the page re-renders)
+def flash(kind, text, nonce):
+    st.session_state.journal_flash = {"kind": kind, "text": text, "nonce": nonce}
 
-with tab_mine:
-    me = db.get_user(my_id)
 
-    with st.expander("➕ Log a trip you took"):
-        with st.form("log_trip_form", clear_on_submit=True):
-            city_id = st.selectbox("Where did you go?", list(city_names),
-                                   format_func=lambda cid: city_names[cid])
-            rating = st.slider("Your rating", 1, 5, 4)
-            review = st.text_area("Short review (optional)", max_chars=500)
-            c1, c2 = st.columns(2)
-            start = c1.date_input("Start date (optional)", value=None,
-                                  max_value=datetime.date.today())
-            end = c2.date_input("End date (optional)", value=None,
-                                max_value=datetime.date.today())
-            budget = st.number_input("Spent per person, in € (optional)",
-                                     min_value=0.0, step=50.0, value=None)
-            saved = st.form_submit_button("Save trip")
-        if saved:
-            if (start is None) != (end is None):
-                st.warning("Give both dates, or neither.")
-            elif start and end and end < start:
-                st.warning("The end date is before the start date.")
-            else:
-                db.add_trip(
-                    my_id, city_id, rating, review.strip(),
-                    start.isoformat() if start else None,
-                    end.isoformat() if end else None,
-                    budget,
-                )
-                st.success("Trip saved!")
+def on_log():
+    """Log a trip you took: the same checks the old form made, then db.add_trip."""
+    form = ui.value(KEY, "log") or {}
+    nonce = form.get("nonce")
+    city_id = form.get("city_id")
+    try:
+        rating = int(form.get("rating") or 0)
+        start = datetime.date.fromisoformat(form["start"]) if form.get("start") else None
+        end = datetime.date.fromisoformat(form["end"]) if form.get("end") else None
+        budget = float(form["budget"]) if form.get("budget") not in (None, "") else None
+    except (TypeError, ValueError):
+        return flash("warn", "Some of the values could not be read. Check the dates and the amount.", nonce)
+    today = datetime.date.today()
 
-    with st.expander("✏️ Edit your bio"):
-        with st.form("bio_form"):
-            bio = st.text_area("About you", value=me["bio"], max_chars=200)
-            if st.form_submit_button("Save bio"):
-                db.update_bio(my_id, bio.strip())
-                st.rerun()
-
-    show_profile(my_id, own=True)
-
-with tab_explore:
-    others = [u for u in db.list_users() if u["id"] != my_id]
-    if not others:
-        st.info("No other travellers yet. Ask a friend to create an account!")
+    if city_id not in city_names:
+        flash("warn", "Choose where you went.", nonce)
+    elif not 1 <= rating <= 5:
+        flash("warn", "Give the trip a rating from 1 to 5 stars.", nonce)
+    elif (start is None) != (end is None):
+        flash("warn", "Give both dates, or neither.", nonce)
+    elif start and end and end < start:
+        flash("warn", "The end date is before the start date.", nonce)
+    elif (start and start > today) or (end and end > today):
+        flash("warn", "This is for trips you already took: the dates can't be in the future.", nonce)
+    elif budget is not None and budget < 0:
+        flash("warn", "The amount spent can't be negative.", nonce)
     else:
-        usernames = {u["id"]: u["username"] for u in others}
-        pick = st.selectbox("Choose a traveller", list(usernames),
-                            format_func=lambda uid: "@" + usernames[uid])
-        show_profile(pick, own=False)
+        db.add_trip(
+            my_id, city_id, rating, (form.get("review") or "").strip()[:500],
+            start.isoformat() if start else None,
+            end.isoformat() if end else None,
+            budget,
+        )
+        flash("good", "Trip saved!", nonce)
+
+
+def on_delete():
+    action = ui.value(KEY, "delete") or {}
+    if action.get("trip_id") is not None:
+        db.delete_trip(my_id, int(action["trip_id"]))   # db.delete_trip only deletes your own trips
+
+
+def on_bio():
+    action = ui.value(KEY, "bio") or {}
+    db.update_bio(my_id, (action.get("bio") or "").strip()[:200])
+
+
+def on_traveller():
+    pass   # the selected traveller is a state value: it is read below
+
+
+# ------------------------------------------------------------ render
+others = [{"id": u["id"], "username": u["username"]} for u in db.list_users() if u["id"] != my_id]
+other_ids = {u["id"] for u in others}
+picked = ui.value(KEY, "traveller")
+if picked not in other_ids:
+    picked = others[0]["id"] if others else None
+
+ui.journal(
+    {
+        "me": profile_data(my_id, own=True),
+        "cities": [{"id": c.id, "name": c.name, "country": c.country} for c in cities],
+        "today": datetime.date.today().isoformat(),
+        "flash": st.session_state.get("journal_flash"),
+        "others": others,
+        "traveller_id": picked,
+        "traveller": profile_data(picked, own=False) if picked else None,
+    },
+    on_log=on_log, on_delete=on_delete, on_bio=on_bio, on_traveller=on_traveller,
+)
