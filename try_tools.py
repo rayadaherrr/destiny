@@ -75,3 +75,17 @@ alex = db.login("alex", "demo123")       # the demo user from seed.py; gives bac
 print("alex's user id:", alex)
 print("7. list alex's trips:", run_tool("list_my_trips", {}, say_no, user_id=alex))
 print("8. nobody logged in:", run_tool("list_my_trips", {}, say_no))
+
+
+# --- log_trip
+print()
+good = {"city": "porto", "rating": 5, "review": "great wine", "start_date": "2026-09-01",
+        "end_date": "2026-09-04", "spent_per_person_eur": 250}
+print("9. log a good trip:", run_tool("log_trip", good, say_no, user_id=alex))
+
+bad = {"city": "tokyo", "rating": 9, "review": None, "start_date": "2027-01-10",
+       "end_date": None, "spent_per_person_eur": -5}
+print("10. log a bad trip:", run_tool("log_trip", bad, say_no, user_id=alex))
+
+print("11. nobody logged in:", run_tool("log_trip", good, say_no))
+print("12. alex's trips now:", run_tool("list_my_trips", {}, say_no, user_id=alex))
