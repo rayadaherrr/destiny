@@ -195,11 +195,15 @@ TOOLS = {
                       "List the trips the user has already taken and logged: city, rating 1-5, review, "
                       "dates and money spent, with the id of each trip. Use it when the user asks about "
                       "their past trips, and to find a trip's id before deleting it."),
+    "log_trip": (LogTripArgs, log_trip,
+                 "Save a trip the user has already taken to their journal: city, rating 1-5, and if they "
+                 "said them, a review, dates and money spent. Use it when the user tells you about a past "
+                 "trip and wants it saved. Never invent a rating or a review the user did not give."),
 }
 
 
 # Tools that work on the logged-in user's own data. They receive user_id from the app, never from the model.
-USER_TOOLS = {"list_my_trips"}   # log_trip and delete_trip are added here next
+USER_TOOLS = {"list_my_trips", "log_trip"}   # delete_trip is added here next
 
 # Tools that destroy what the user already has. They receive confirm() and must get a yes before acting.
 ASK_FIRST = set()   # delete_trip goes here in Part 3
