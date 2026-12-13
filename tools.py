@@ -120,6 +120,19 @@ class NoArguments(BaseModel):
     pass
 
 
+class LogTripArgs(BaseModel):
+    """A trip the user already took, to save in their journal."""
+    city: str = Field(description="City id of the trip, lowercase, e.g. 'rome' (typos corrected)")
+    rating: int = Field(description="The user's rating of the trip, a whole number from 1 to 5 stars")
+    review: str | None = Field(description="What the user said about the trip, in their own words, or null if they said nothing")
+    start_date: datetime.date | None = Field(description="First day of the trip, or null if the user gave no date")
+    end_date: datetime.date | None = Field(description="Last day of the trip, or null if the user gave no end date")
+    spent_per_person_eur: float | None = Field(description="Money the user spent on the trip per person, in euros, or null if not said")
+
+
+
+
+
 def list_my_trips(args, user_id):
     """The user's logged past trips, newest first, with the ids that delete_trip needs."""
     names = {city.id: city.name for city in load_cities()}
