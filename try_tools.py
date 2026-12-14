@@ -89,3 +89,15 @@ print("10. log a bad trip:", run_tool("log_trip", bad, say_no, user_id=alex))
 
 print("11. nobody logged in:", run_tool("log_trip", good, say_no))
 print("12. alex's trips now:", run_tool("list_my_trips", {}, say_no, user_id=alex))
+
+# --- delete_trip
+print()
+def say_yes(question):         # stands in for a user who clicks "yes"
+    print("   asked:", question)
+    return True
+
+porto = run_tool("list_my_trips", {}, say_no, user_id=alex)["trips"][0]["id"]   # the newest trip (Porto from test 9)
+print("13. user says no:", run_tool("delete_trip", {"trip_id": porto}, say_no, user_id=alex))
+print("14. user says yes:", run_tool("delete_trip", {"trip_id": porto}, say_yes, user_id=alex))
+print("15. id that doesn't exist:", run_tool("delete_trip", {"trip_id": 9999}, say_yes, user_id=alex))
+print("16. alex's trips now:", run_tool("list_my_trips", {}, say_no, user_id=alex))
