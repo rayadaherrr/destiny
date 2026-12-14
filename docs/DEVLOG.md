@@ -205,3 +205,18 @@ Method every time: **run/test → see something wrong → find the cause → cha
   describe a trip (with Gemini stubbed: success and a 503 error), atlas filter + colour mode + list pick + price
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
+  
+## 13–14 December 2026
+
+### Step 19 – log_trip and delete_trip finished (branch `tools-log-delete`)
+- **Why:** finish the plan from Step 17. The guidelines need tools that read **and** change the app's data, and a tool that deletes must ask the user first.
+- **Changes (`tools.py`):**
+  1. `LogTripArgs` + `log_trip` (writes): city, rating 1–5, and, if the user said them, review, dates and money spent. Rules checked in code before saving (city is one of ours, rating 1–5, both dates or neither, end not before start, no future dates, money not negative); all problems are returned at once with "do not change what the user said". Saves with `db.add_trip`.
+  2. `DeleteTripArgs` + `delete_trip` (deletes): finds the trip among **this user's** trips only, asks *"Delete your trip to Porto (5 stars)? This can't be undone."* and deletes only after a yes; a no → "Nothing was deleted. Do not ask again."; unknown id → "Call list_my_trips… Never guess an id."
+  3. Menu: both added to `TOOLS`; `USER_TOOLS = {list_my_trips, log_trip, delete_trip}`; `ASK_FIRST = {delete_trip}`.
+  4. `docs/TOOLS.md`: purpose, parameters, returns and failures of all 4 tools.
+- **Bugs:**
+  - Saw: `ImportError: cannot import name 'LogTripArgs'`. Cause: the class was typed in another copy of the project / the file was not saved. Fix: opened the right file with `code tools.py`, saved.
+  - Saw: `IndentationError: expected an indented block after 'if' statement on line 141`. Cause: one `if` had 8 spaces instead of 4. Fix: moved it back to 4.
+  - Saw: test lines for `log_trip` pasted at the end of `tools.py` (same mistake as Step 17). They would run every time the app imports `tools.py`. Fix: moved them to `try_tools.py`.
+- **Retest (`try_tools.py`):** tests 1–8 unchanged; 9 log a good trip → saved; 10 a trip that breaks 5 rules → all 5 problems, nothing saved; 11 no user → clear error; 12 list → new trip shown; 13 user says no → nothing deleted; 14 user says yes → asked first, then deleted; 15 unknown id → "never guess an id"; 16 list → trip gone. Gemini now sees 4 tools.
