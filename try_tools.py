@@ -75,3 +75,29 @@ alex = db.login("alex", "demo123")       # the demo user from seed.py; gives bac
 print("alex's user id:", alex)
 print("7. list alex's trips:", run_tool("list_my_trips", {}, say_no, user_id=alex))
 print("8. nobody logged in:", run_tool("list_my_trips", {}, say_no))
+
+
+# --- log_trip
+print()
+good = {"city": "porto", "rating": 5, "review": "great wine", "start_date": "2026-09-01",
+        "end_date": "2026-09-04", "spent_per_person_eur": 250}
+print("9. log a good trip:", run_tool("log_trip", good, say_no, user_id=alex))
+
+bad = {"city": "tokyo", "rating": 9, "review": None, "start_date": "2027-01-10",
+       "end_date": None, "spent_per_person_eur": -5}
+print("10. log a bad trip:", run_tool("log_trip", bad, say_no, user_id=alex))
+
+print("11. nobody logged in:", run_tool("log_trip", good, say_no))
+print("12. alex's trips now:", run_tool("list_my_trips", {}, say_no, user_id=alex))
+
+# --- delete_trip
+print()
+def say_yes(question):         # stands in for a user who clicks "yes"
+    print("   asked:", question)
+    return True
+
+porto = run_tool("list_my_trips", {}, say_no, user_id=alex)["trips"][0]["id"]   # the newest trip (Porto from test 9)
+print("13. user says no:", run_tool("delete_trip", {"trip_id": porto}, say_no, user_id=alex))
+print("14. user says yes:", run_tool("delete_trip", {"trip_id": porto}, say_yes, user_id=alex))
+print("15. id that doesn't exist:", run_tool("delete_trip", {"trip_id": 9999}, say_yes, user_id=alex))
+print("16. alex's trips now:", run_tool("list_my_trips", {}, say_no, user_id=alex))
