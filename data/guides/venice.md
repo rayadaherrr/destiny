@@ -32,4 +32,4 @@ Venice is a city built on more than 100 small islands in a lagoon, with canals i
 - Castello: the largest district, with green spaces and the Biennale gardens.
 - The islands: Burano for colour, Murano for glass-blowing, and the Lido for the beach.
 
-Source: Wikivoyage, "Venice", https://en.wikivoyage.org/wiki/Venice (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Venice

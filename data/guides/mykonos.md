@@ -31,4 +31,4 @@ Mykonos is one of the most famous Greek islands, known for whitewashed houses, w
 - Ano Mera: a quiet inland village.
 - South coast beaches: Paradise, Platis Gialos and Psarou.
 
-Source: Wikivoyage, "Mykonos", https://en.wikivoyage.org/wiki/Mykonos (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Mykonos

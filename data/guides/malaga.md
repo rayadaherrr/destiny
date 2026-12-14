@@ -31,4 +31,4 @@ Málaga is a sunny port city on Spain's Costa del Sol, the birthplace of Picasso
 - La Malagueta: the beach area near the centre.
 - Pedregalejo: an old fishermen's area with beach restaurants.
 
-Source: Wikivoyage, "Málaga", https://en.wikivoyage.org/wiki/Málaga (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Málaga

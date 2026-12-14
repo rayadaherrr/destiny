@@ -32,4 +32,4 @@ Copenhagen is Denmark's capital: colourful harbour houses, design, bicycles ever
 - Vesterbro: the old meatpacking district, now full of restaurants and bars.
 - Christianshavn: canals, houseboats and Christiania.
 
-Source: Wikivoyage, "Copenhagen", https://en.wikivoyage.org/wiki/Copenhagen (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Copenhagen

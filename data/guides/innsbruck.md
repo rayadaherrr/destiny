@@ -31,4 +31,4 @@ Innsbruck is a small, beautiful city in the Austrian Alps, surrounded by mountai
 - Hungerburg: on the mountain, reached by funicular.
 - Wilten: a local area with the Bergisel.
 
-Source: Wikivoyage, "Innsbruck", https://en.wikivoyage.org/wiki/Innsbruck (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Innsbruck

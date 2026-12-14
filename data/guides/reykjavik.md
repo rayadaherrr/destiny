@@ -31,4 +31,4 @@ Reykjavík is Iceland's small, colourful capital and the gateway to the island's
 - Grandi: a former fishing area with food halls and galleries.
 - Vesturbær: a quiet, residential area with a popular geothermal pool.
 
-Source: Wikivoyage, "Reykjavík", https://en.wikivoyage.org/wiki/Reykjavík (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Reykjavík

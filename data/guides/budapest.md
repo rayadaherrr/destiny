@@ -32,4 +32,4 @@ Budapest is two cities in one: hilly, historic Buda and flat, lively Pest, joine
 - Andrássy Avenue: a grand boulevard leading to Heroes' Square and City Park.
 - Margaret Island: a car-free park island in the middle of the Danube.
 
-Source: Wikivoyage, "Budapest", https://en.wikivoyage.org/wiki/Budapest (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Budapest

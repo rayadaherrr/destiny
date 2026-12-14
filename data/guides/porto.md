@@ -33,4 +33,4 @@ Porto is Portugal's second city, built on steep hills above the Douro river, wit
 - Cedofeita and Miguel Bombarda: the artsy area with galleries and independent shops.
 - Foz do Douro: where the river meets the ocean, with beaches and a seaside promenade.
 
-Source: Wikivoyage, "Porto", https://en.wikivoyage.org/wiki/Porto (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Porto

@@ -33,4 +33,4 @@ Rome is an open-air museum where people still live their everyday lives: you can
 - Testaccio: a local, working-class area known for traditional Roman food.
 - Vatican and Prati: around St Peter's, with wide streets and good shopping.
 
-Source: Wikivoyage, "Rome", https://en.wikivoyage.org/wiki/Rome (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Rome

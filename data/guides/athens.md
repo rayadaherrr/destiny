@@ -32,4 +32,4 @@ Athens is where Western democracy and philosophy began, and ancient ruins still 
 - Koukaki: a relaxed local area near the Acropolis Museum.
 - Kolonaki: the upmarket area with cafés and shops.
 
-Source: Wikivoyage, "Athens", https://en.wikivoyage.org/wiki/Athens (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Athens

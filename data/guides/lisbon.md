@@ -34,4 +34,4 @@ Lisbon is a city of hills, so bring comfortable shoes. Yellow trams rattle up st
 - Príncipe Real: leafy squares, independent shops and some of the best restaurants in town.
 - Parque das Nações: the modern side of Lisbon, built for Expo 98, with a long riverside promenade.
 
-Source: Wikivoyage, "Lisbon", https://en.wikivoyage.org/wiki/Lisbon (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Lisbon

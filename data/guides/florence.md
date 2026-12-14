@@ -32,4 +32,4 @@ Florence is the birthplace of the Renaissance, and its compact centre is packed 
 - Santa Croce: around the big church, lively at night.
 - San Lorenzo: the market area around Mercato Centrale.
 
-Source: Wikivoyage, "Florence", https://en.wikivoyage.org/wiki/Florence (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Florence

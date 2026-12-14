@@ -32,4 +32,4 @@ Valencia is Spain's third city: sunny, relaxed and right on the Mediterranean, w
 - El Cabanyal: the old fishermen's quarter by the beach, with colourful tiled houses.
 - City of Arts and Sciences: the modern area at the end of the Turia Gardens.
 
-Source: Wikivoyage, "Valencia", https://en.wikivoyage.org/wiki/Valencia (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Valencia

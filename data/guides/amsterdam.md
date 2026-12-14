@@ -33,4 +33,4 @@ Amsterdam is a city of canals, bicycles and tall, narrow houses leaning over the
 - Museum Quarter: the big museums and Vondelpark.
 - Amsterdam-Noord: across the river by free ferry, with creative spaces and the A'DAM Lookout.
 
-Source: Wikivoyage, "Amsterdam", https://en.wikivoyage.org/wiki/Amsterdam (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Amsterdam

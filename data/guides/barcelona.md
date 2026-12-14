@@ -35,4 +35,4 @@ Barcelona has a bit of everything: a city beach, Gaudí's fairy-tale buildings, 
 - Barceloneta: the old fishermen's quarter by the beach, great for seafood.
 - El Raval: multicultural and a bit rough around the edges, with cheap eats and the MACBA museum.
 
-Source: Wikivoyage, "Barcelona", https://en.wikivoyage.org/wiki/Barcelona (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Barcelona

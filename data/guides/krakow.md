@@ -31,4 +31,4 @@ Kraków was Poland's royal capital for centuries, and its old town is one of the
 - Podgórze: across the river, with Schindler's Factory and the old ghetto.
 - Wawel: the castle hill.
 
-Source: Wikivoyage, "Kraków", https://en.wikivoyage.org/wiki/Kraków (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Kraków

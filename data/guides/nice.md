@@ -31,4 +31,4 @@ Nice is the capital of the French Riviera, with a long seafront promenade, a col
 - Cimiez: the hills, with museums and Roman ruins.
 - Jean-Médecin and the centre: shops and squares like Place Masséna.
 
-Source: Wikivoyage, "Nice", https://en.wikivoyage.org/wiki/Nice (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Nice

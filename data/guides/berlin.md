@@ -32,4 +32,4 @@ Berlin is Germany's capital: big, creative, and shaped by a dramatic 20th-centur
 - Friedrichshain: young and lively, with the East Side Gallery and clubs.
 - Neukölln: trendy and changing fast, full of bars and cafés.
 
-Source: Wikivoyage, "Berlin", https://en.wikivoyage.org/wiki/Berlin (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Berlin

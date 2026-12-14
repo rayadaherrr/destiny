@@ -34,4 +34,4 @@ Madrid is Spain's lively capital, famous for world-class art, big green parks an
 - Lavapiés: multicultural and relaxed, with cheap restaurants from all over the world.
 - Salamanca: elegant and upmarket, with the city's best shopping.
 
-Source: Wikivoyage, "Madrid", https://en.wikivoyage.org/wiki/Madrid (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Madrid

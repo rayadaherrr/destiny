@@ -32,4 +32,4 @@ Seville is the capital of Andalusia and the home of flamenco, tapas and orange t
 - Arenal: near the bullring and the river, with classic tapas bars.
 - El Centro: the shopping streets around Calle Sierpes.
 
-Source: Wikivoyage, "Seville", https://en.wikivoyage.org/wiki/Seville (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Seville

@@ -34,4 +34,4 @@ London is one of the world's great cities: royal palaces, world-class museums, t
 - Camden: alternative, with a huge market and live music.
 - Notting Hill: pastel houses and the Portobello Road Market.
 
-Source: Wikivoyage, "London", https://en.wikivoyage.org/wiki/London (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/London

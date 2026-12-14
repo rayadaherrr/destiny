@@ -32,4 +32,4 @@ Edinburgh is Scotland's dramatic capital, with a castle on a volcanic rock, a me
 - Stockbridge: a village feel, with a Sunday market.
 - Bruntsfield: a relaxed, local area by a large park.
 
-Source: Wikivoyage, "Edinburgh", https://en.wikivoyage.org/wiki/Edinburgh (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Edinburgh

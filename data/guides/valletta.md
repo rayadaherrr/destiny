@@ -31,4 +31,4 @@ Valletta is the tiny capital of Malta, built by the Knights of St John in the 16
 - Sliema: a modern seafront town nearby, with ferries to Valletta.
 - Floriana: just outside the city walls.
 
-Source: Wikivoyage, "Valletta", https://en.wikivoyage.org/wiki/Valletta (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Valletta

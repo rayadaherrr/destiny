@@ -32,4 +32,4 @@ Prague is a fairy-tale city of spires, cobbled streets and bridges over the Vlta
 - New Town (Nové Město): Wenceslas Square and busy shopping streets.
 - Vinohrady and Žižkov: residential areas with good cafés, bars and fewer tourists.
 
-Source: Wikivoyage, "Prague", https://en.wikivoyage.org/wiki/Prague (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Prague

@@ -32,4 +32,4 @@ Dublin is Ireland's friendly capital, famous for its pubs, live music, writers a
 - The Liberties: an old, local area with distilleries and markets.
 - Stoneybatter: a village-like area with good cafés and pubs.
 
-Source: Wikivoyage, "Dublin", https://en.wikivoyage.org/wiki/Dublin (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Dublin

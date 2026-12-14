@@ -31,4 +31,4 @@ Vienna is Austria's elegant capital: imperial palaces, grand coffee houses, clas
 - Leopoldstadt (2nd district): the Prater and the Danube Canal.
 - Wieden and Mariahilf: around the Naschmarkt, lively and local.
 
-Source: Wikivoyage, "Vienna", https://en.wikivoyage.org/wiki/Vienna (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Vienna

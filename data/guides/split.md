@@ -31,4 +31,4 @@ Split is Croatia's second city, on the Dalmatian coast, built around a Roman emp
 - Riva: the seafront promenade.
 - Bačvice: the beach area.
 
-Source: Wikivoyage, "Split", https://en.wikivoyage.org/wiki/Split (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Split

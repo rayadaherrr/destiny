@@ -31,4 +31,4 @@ Naples is loud, chaotic and full of life: the birthplace of pizza, set on a beau
 - Chiaia: the upmarket seafront area.
 - Vomero: the hill district, reached by funicular, with views over the bay.
 
-Source: Wikivoyage, "Naples", https://en.wikivoyage.org/wiki/Naples (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Naples

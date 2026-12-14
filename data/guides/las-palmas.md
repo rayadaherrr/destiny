@@ -31,4 +31,4 @@ Las Palmas de Gran Canaria is the biggest city of the Canary Islands, off the co
 - Santa Catalina: the busy area around the main park and the port.
 - Ciudad Jardín: a quieter area with gardens and old villas.
 
-Source: Wikivoyage, "Las Palmas de Gran Canaria", https://en.wikivoyage.org/wiki/Las_Palmas_de_Gran_Canaria (CC BY-SA 4.0), adapted by Destiny.
+Source: written by the Destiny team (drafted with an AI assistant and checked by us). More detail on Wikivoyage: https://en.wikivoyage.org/wiki/Las_Palmas_de_Gran_Canaria
