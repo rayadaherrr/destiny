@@ -205,3 +205,9 @@ Method every time: **run/test → see something wrong → find the cause → cha
   describe a trip (with Gemini stubbed: success and a 503 error), atlas filter + colour mode + list pick + price
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
+  
+### Step 22 – Suggested trips, version 1 (branch `suggest`)
+- **Why:** our proposal promises "Suggested for you" at the top of My plans (section 5.3): cities the user has not visited, ranked by how much they resemble the trips they rated 4 or 5 stars, with a one-line reason. Done in code, not by the model: the same answer every time, testable, and no API calls.
+- **How (`suggest.py`):** favourites = trips rated 4–5; with fewer than 2, show the 3 cheapest cities not visited and ask the user to rate more. Otherwise count the tags of the favourite cities; score every city not visited by the counts of the tags it shares, plus up to 1 point if its cost per day is close to the favourites' average; keep the top 3, each with a reason such as "culture, architecture and food, like Barcelona, about €64 a day cheaper".
+- **Test (`try_suggest.py`, 4 made-up journals):** loves Barcelona + Rome → Lisbon, Seville, Valencia; loves Berlin + Amsterdam → Lisbon, Seville, Barcelona; one loved trip and an empty journal → Kraków, Budapest, Prague (cheapest).
+- **Known limitations, for version 2:** cities with many tags (Lisbon has 5) win too often, so a Berlin lover gets Lisbon first → compare by the share of matching tags (Jaccard) instead of the count; climate in the coming season not used yet; cost per day assumes two people share the apartment.
