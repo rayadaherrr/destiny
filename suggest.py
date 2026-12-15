@@ -4,12 +4,15 @@ the trips they rated 4 or 5 stars.
 
 A small content-based recommender, done in code and not by the model, so the answer is
 the same every time, can be tested, and costs no API calls.
-Version 1: shared tags + a similar price level. Version 2 will add the season's climate.
+Version 2: cosine similarity of tags (80%) + a similar price level (20%). Next: the season's climate.
 """
 from collections import Counter
+import math
 
 MIN_FAVOURITES = 2   # with fewer loved trips there is nothing to learn from
 TOP = 3              # how many suggestions to show
+TAG_WEIGHT = 0.8     # how much the match of tags counts
+PRICE_WEIGHT = 0.2   # how much a similar price level counts
 
 
 def daily_cost(city):
@@ -53,6 +56,9 @@ def suggest(trips, cities, top=TOP):
     # 2. What they love: how often each tag appears among their favourite cities
     liked = Counter(tag for city in favourites for tag in city.tags)
     target = sum(daily_cost(city) for city in favourites) / len(favourites)
+    taste_size = math.sqrt(sum(count * count for count in liked.values()))   # how "big" the user's taste is, for cosine
+
+
 
     # 3. Score every city they have not visited
     scored = []
@@ -62,9 +68,9 @@ def suggest(trips, cities, top=TOP):
         shared = sorted((tag for tag in city.tags if tag in liked), key=lambda tag: -liked[tag])
         if not shared:
             continue
-        tag_score = sum(liked[tag] for tag in shared)
+        tag_score = sum(liked[tag] for tag in shared) / (taste_size * math.sqrt(len(city.tags)))   # cosine: 0 to 1
         price_score = 1 - min(abs(daily_cost(city) - target) / target, 1)   # 1 = same price level, 0 = far off
-        scored.append((tag_score + price_score, city, shared))
+        scored.append((TAG_WEIGHT * tag_score + PRICE_WEIGHT * price_score, city, shared))
 
     # 4. Best first, keep the top ones, each with its reason
     scored.sort(key=lambda item: item[0], reverse=True)
