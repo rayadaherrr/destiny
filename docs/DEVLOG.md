@@ -205,3 +205,10 @@ Method every time: **run/test → see something wrong → find the cause → cha
   describe a trip (with Gemini stubbed: success and a 503 error), atlas filter + colour mode + list pick + price
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
+
+### Step 21 – MongoDB Atlas set up (branch `mongodb`)
+- **Why:** Streamlit Community Cloud does not keep the app's files between deploys, so `destiny.db` (SQLite) would be lost. The proposal moves users and trips to MongoDB Atlas (section 6).
+- **Done:** new Atlas project "Destiny" with a free M0 cluster on AWS in an EU region; a database user for the app; our IP added to the access list. The connection string is in `.env` as `MONGODB_URI` (never committed); `.env.example` lists `MONGODB_URI=` empty.
+- **Changes:** `uv add pymongo`; `scripts/check_mongo.py` reads `MONGODB_URI`, connects with a 10-second timeout and sends a ping.
+- **Test:** `uv run python scripts/check_mongo.py` → "Connected to MongoDB Atlas", databases `admin` and `local` (run three times).
+- **Next:** the store itself (users and trips in Atlas) waits for Shaahir's `store.py`, so its functions match the rest of the app.
