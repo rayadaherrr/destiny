@@ -137,3 +137,18 @@
 @media (hover: none) { .preview { display: none; } }
 
 @media (max-width: 700px) { .hero__top span:last-child { display: none; } }
+
+/* ---------------------------------------------------------------- suggested for you */
+.suggest { margin-top: clamp(30px, 4vw, 56px); }
+.suggest__head { display: grid; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.suggest__title { font-size: clamp(36px, 4.6vw, 76px); }
+.suggest__note { color: var(--muted); max-width: 60ch; }
+.suggest__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.suggest__card { display: grid; gap: 10px; align-content: start; padding: 22px 22px 22px 0; border-bottom: 1px solid var(--line); }
+.suggest__card + .suggest__card { padding-left: 22px; border-left: 1px solid var(--line); }
+.suggest__city { font-size: clamp(28px, 3vw, 48px); }
+.suggest__why { color: var(--muted); }
+@media (max-width: 720px) {
+  .suggest__grid { grid-template-columns: 1fr; }
+  .suggest__card + .suggest__card { padding-left: 0; border-left: 0; }
+}

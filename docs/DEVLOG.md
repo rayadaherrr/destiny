@@ -312,3 +312,14 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **What we checked:** all 30 guides exist and match the ids in `cities.json`; each has the 5 sections (Overview, See, Eat, Drink, Areas), the source line and a Wikivoyage link; then we read every guide for facts that are wrong or out of date.
 - **Found and fixed:** Copenhagen mentioned Pusher Street in Christiania, which was dug up and closed in April 2024 → removed. Rome didn't mention the €2 fee to get close to the Trevi Fountain (since February 2026) → added.
 - **Lesson:** guides drafted with an AI assistant can contain facts that were true once but have changed, so every guide needs a human check against current sources.
+
+### Step 28 – "Suggested for you" on the Profile page (branch `suggest-ui`)
+- **Why:** `suggest.py` worked and was tested (Steps 22–25), but no page used it, so users never saw it. The proposal puts it on My plans, which needs Shaahir's code, so we show it now at the top of "My trips" on the Profile page and can move it later.
+- **Changes:**
+  - `views/profile.py`: runs `suggest(db.user_trips(my_id), cities)` and sends the result to the page as `suggestions`.
+  - `ui/assets/journal.js`: new `renderSuggest()` draws a "Suggested for you" section: a label, the note if there is one, and one card per city (name, reason, cost per day). It redraws only when the suggestions change.
+  - `ui/assets/journal.css`: three cards side by side, stacked on small screens, in the same style as the rest of the page.
+- **Bug:** first run without `from suggest import suggest` in `profile.py` would give a `NameError`; caught by checking the diff before running.
+- **Test (restart + Ctrl+Shift+R):**
+  - New account, no trips → "To get you started": Kraków (€76/day), Budapest (€88), Prague (€95), "one of our cheapest cities", with the note asking for two ratings of 4–5 stars. This is the cold-start case.
+  - Same account after logging Barcelona 5★ and Rome 5★ → "Based on the trips you loved": Seville, Valencia, Paris, each with its reason (shared tags, winter weather, price difference). Visited cities are not suggested.
