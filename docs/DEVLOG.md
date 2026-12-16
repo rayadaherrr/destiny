@@ -217,3 +217,19 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Change (`suggest.py`):** the tag score is now the cosine similarity between the user's taste (tag counts of their favourite cities) and the city's tags: matching points ÷ (size of the taste × √number of the city's tags), from 0 to 1, so tags the user does not care about lower a city's score. Final score = 0.8 × tag score + 0.2 × price score (both 0–1, weights as named settings `TAG_WEIGHT` and `PRICE_WEIGHT`).
 - **Retest (`try_suggest.py`):** Barcelona + Rome → Florence, Copenhagen, Lisbon (v1: Lisbon, Seville, Valencia); Berlin + Amsterdam → Dublin, Prague, Budapest (v1: Lisbon, Seville, Barcelona); one loved trip and an empty journal → unchanged (3 cheapest).
 - **Still to do:** climate in the coming season; connect to the My plans page.
+
+
+### Step 25 – Suggested trips, version 3: climate (branch `suggest`)
+- **Why:** the proposal ranks suggestions also by "the climate in the coming season" (section 5.3). Version 2 used only tags and price, so a beach lover could get Copenhagen in January.
+- **First change – weather next month:**
+  - Climate words become numbers: cold 0, mild 1, warm 2, hot 3.
+  - The user's liked warmth = the average warmth over the year of the cities they rated 4–5 (Barcelona + Rome ≈ 1.6, between mild and warm; Berlin + Amsterdam ≈ 0.4, they don't mind cold).
+  - Climate score = 1 − |the city's warmth in the season − liked warmth| ÷ 3, so 1 means "as warm as they like it".
+  - Weights: 70% tags, 15% climate, 15% price. The reason now says the weather, e.g. "mild in winter".
+  - The season was always **next month** (`coming_season`), because the suggestions appear on their own at the top of My plans, before the user says when they want to travel.
+- **Second change – the month they travel:** checking next month is only a guess. If we know when the user wants to travel (a month they pick, or a plan with dates), the weather should be checked for **that** month. `suggest()` now takes an optional `travel_month` (1–12): if it is given, its season is used; if not, next month is still assumed. `today` is also optional, so tests can fix the date.
+- **Bug:** Saw: `AttributeError: 'Climate' object has no attribute 'values'`. Cause: the first draft was tested with cities loaded as plain dictionaries, but `load_cities()` gives Pydantic `City` objects whose `climate` is a `Climate` object. Fix: `city.climate.model_dump().values()` for the yearly average and `getattr(city.climate, season)` for one season. Lesson: test with the real `load_cities()`, not a copy of the data.
+- **Retest (`try_suggest.py`, today 16 Dec):**
+  - No month given → winter: Barcelona + Rome → Seville, Valencia, Florence ("mild in winter" for the first two; v2 gave Florence, Copenhagen, Lisbon). Berlin + Amsterdam → Dublin, Prague, Budapest (unchanged: they like cooler places). One loved trip and empty journal → unchanged (3 cheapest).
+  - New test 5, same journal with `travel_month=7` → summer: Lisbon, Copenhagen, Vienna ("warm in summer").
+- **Still to do:** show the suggestions on the My plans page, passing the travel month when the user gives one.
