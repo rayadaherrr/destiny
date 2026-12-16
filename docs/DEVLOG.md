@@ -206,7 +206,27 @@ Method every time: **run/test → see something wrong → find the cause → cha
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
 
-  
+
+### Step 21 – MongoDB Atlas set up (branch `mongodb`)
+- **Why:** Streamlit Community Cloud does not keep the app's files between deploys, so `destiny.db` (SQLite) would be lost. The proposal moves users and trips to MongoDB Atlas (section 6).
+- **Done:** new Atlas project "Destiny" with a free M0 cluster on AWS in an EU region; a database user for the app; our IP added to the access list. The connection string is in `.env` as `MONGODB_URI` (never committed); `.env.example` lists `MONGODB_URI=` empty.
+- **Changes:** `uv add pymongo`; `scripts/check_mongo.py` reads `MONGODB_URI`, connects with a 10-second timeout and sends a ping.
+- **Test:** `uv run python scripts/check_mongo.py` → "Connected to MongoDB Atlas", databases `admin` and `local` (run three times).
+- **Next:** the store itself (users and trips in Atlas) waits for Shaahir's `store.py`, so its functions match the rest of the app.
+
+### Step 22 – Suggested trips, version 1 (branch `suggest`)
+- **Why:** our proposal promises "Suggested for you" at the top of My plans (section 5.3): cities the user has not visited, ranked by how much they resemble the trips they rated 4 or 5 stars, with a one-line reason. Done in code, not by the model: the same answer every time, testable, and no API calls.
+- **How (`suggest.py`):** favourites = trips rated 4–5; with fewer than 2, show the 3 cheapest cities not visited and ask the user to rate more. Otherwise count the tags of the favourite cities; score every city not visited by the counts of the tags it shares, plus up to 1 point if its cost per day is close to the favourites' average; keep the top 3, each with a reason such as "culture, architecture and food, like Barcelona, about €64 a day cheaper".
+- **Test (`try_suggest.py`, 4 made-up journals):** loves Barcelona + Rome → Lisbon, Seville, Valencia; loves Berlin + Amsterdam → Lisbon, Seville, Barcelona; one loved trip and an empty journal → Kraków, Budapest, Prague (cheapest).
+- **Known limitations, for version 2:** cities with many tags (Lisbon has 5) win too often, so a Berlin lover gets Lisbon first → compare by the share of matching tags (Jaccard) instead of the count; climate in the coming season not used yet; cost per day assumes two people share the apartment.
+
+### Step 23 – Suggested trips, version 2: cosine similarity (branch `suggest`)
+- **Why:** Step 22 found that version 1 counted shared tags, so cities with many tags won for everyone (Lisbon has 5): a Berlin + Amsterdam lover got Lisbon first. Also the tag points (up to ~10) drowned the price bonus (max 1), a balance nobody chose.
+- **Change (`suggest.py`):** the tag score is now the cosine similarity between the user's taste (tag counts of their favourite cities) and the city's tags: matching points ÷ (size of the taste × √number of the city's tags), from 0 to 1, so tags the user does not care about lower a city's score. Final score = 0.8 × tag score + 0.2 × price score (both 0–1, weights as named settings `TAG_WEIGHT` and `PRICE_WEIGHT`).
+- **Retest (`try_suggest.py`):** Barcelona + Rome → Florence, Copenhagen, Lisbon (v1: Lisbon, Seville, Valencia); Berlin + Amsterdam → Dublin, Prague, Budapest (v1: Lisbon, Seville, Barcelona); one loved trip and an empty journal → unchanged (3 cheapest).
+- **Still to do:** climate in the coming season; connect to the My plans page.
+
+
 ### Step 24 – Privacy and AI notices (branch `privacy`)
 - **Why:** the guidelines require compliance: users must be told they are talking to an AI system (EU AI Act) and what personal data the app keeps (GDPR). The proposal also lists "amount spent visible to other travellers" as a known issue to fix.
 - **Changes:**
@@ -220,3 +240,20 @@ Method every time: **run/test → see something wrong → find the cause → cha
   - Saw: a duplicated opening `<span>` tag after pasting. Fix: removed one.
 - **Retest:** own profile shows "€… per person"; another traveller's profile shows no amounts; both notices visible after a restart.
 - **Still to do:** account deletion (waits for Shaahir's `store.py`).
+
+
+### Step 25 – Suggested trips, version 3: climate (branch `suggest`)
+- **Why:** the proposal ranks suggestions also by "the climate in the coming season" (section 5.3). Version 2 used only tags and price, so a beach lover could get Copenhagen in January.
+- **First change – weather next month:**
+  - Climate words become numbers: cold 0, mild 1, warm 2, hot 3.
+  - The user's liked warmth = the average warmth over the year of the cities they rated 4–5 (Barcelona + Rome ≈ 1.6, between mild and warm; Berlin + Amsterdam ≈ 0.4, they don't mind cold).
+  - Climate score = 1 − |the city's warmth in the season − liked warmth| ÷ 3, so 1 means "as warm as they like it".
+  - Weights: 70% tags, 15% climate, 15% price. The reason now says the weather, e.g. "mild in winter".
+  - The season was always **next month** (`coming_season`), because the suggestions appear on their own at the top of My plans, before the user says when they want to travel.
+- **Second change – the month they travel:** checking next month is only a guess. If we know when the user wants to travel (a month they pick, or a plan with dates), the weather should be checked for **that** month. `suggest()` now takes an optional `travel_month` (1–12): if it is given, its season is used; if not, next month is still assumed. `today` is also optional, so tests can fix the date.
+- **Bug:** Saw: `AttributeError: 'Climate' object has no attribute 'values'`. Cause: the first draft was tested with cities loaded as plain dictionaries, but `load_cities()` gives Pydantic `City` objects whose `climate` is a `Climate` object. Fix: `city.climate.model_dump().values()` for the yearly average and `getattr(city.climate, season)` for one season. Lesson: test with the real `load_cities()`, not a copy of the data.
+- **Retest (`try_suggest.py`, today 16 Dec):**
+  - No month given → winter: Barcelona + Rome → Seville, Valencia, Florence ("mild in winter" for the first two; v2 gave Florence, Copenhagen, Lisbon). Berlin + Amsterdam → Dublin, Prague, Budapest (unchanged: they like cooler places). One loved trip and empty journal → unchanged (3 cheapest).
+  - New test 5, same journal with `travel_month=7` → summer: Lisbon, Copenhagen, Vienna ("warm in summer").
+- **Still to do:** show the suggestions on the My plans page, passing the travel month when the user gives one.
+
