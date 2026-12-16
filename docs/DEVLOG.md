@@ -205,3 +205,18 @@ Method every time: **run/test → see something wrong → find the cause → cha
   describe a trip (with Gemini stubbed: success and a 503 error), atlas filter + colour mode + list pick + price
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
+
+  
+### Step 24 – Privacy and AI notices (branch `privacy`)
+- **Why:** the guidelines require compliance: users must be told they are talking to an AI system (EU AI Act) and what personal data the app keeps (GDPR). The proposal also lists "amount spent visible to other travellers" as a known issue to fix.
+- **Changes:**
+  1. Trip finder (`ui/assets/finder.js`): a notice under the intro: "Destiny uses an AI system (Google Gemini) to understand what you write. It can make mistakes. Prices are estimates from our own data, not live prices."
+  2. Sign-up page (`ui/assets/auth.js`): a notice under the form saying what is stored (username, salted password hash, logged trips), that other travellers see trips and reviews but not amounts, and that trip-finder text is sent to Google Gemini.
+  3. `auth.css`, `finder.css`: the notices use normal sentence case (the `.k` label style is uppercase and was hard to read).
+  4. `views/profile.py`: `profile_data` sends `budget_eur` only for your own profile (`if own else None`). The amount is never sent to the browser for other travellers, so it can't be found with developer tools either.
+- **Bugs:**
+  - Saw: the notices did not appear. Cause: `ui/components.py` reads the asset files once when the app starts. Fix: stop and restart the app, then hard-refresh the browser.
+  - Saw: the sign-up notice was squeezed into a narrow column. Cause: `.actions__note` has `max-width: 22ch`. Fix: kept the short password line there and moved the notice into its own paragraph.
+  - Saw: a duplicated opening `<span>` tag after pasting. Fix: removed one.
+- **Retest:** own profile shows "€… per person"; another traveller's profile shows no amounts; both notices visible after a restart.
+- **Still to do:** account deletion (waits for Shaahir's `store.py`).
