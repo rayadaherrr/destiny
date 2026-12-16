@@ -155,3 +155,5 @@
   .legend__ends { display: none; }
   .legend__t { font-size: 9px; }
 }
+/* Notice text: readable sentence case, not the uppercase label style of .k */
+.ai-note { text-transform: none; letter-spacing: normal; line-height: 1.5; margin-top: 14px; max-width: 60ch; }
