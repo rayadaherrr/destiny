@@ -206,6 +206,32 @@ Method every time: **run/test → see something wrong → find the cause → cha
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
 
+## 13–14 December 2026
+
+### Step 19 – log_trip and delete_trip finished (branch `tools-log-delete`)
+- **Why:** finish the plan from Step 17. The guidelines need tools that read **and** change the app's data, and a tool that deletes must ask the user first.
+- **Changes (`tools.py`):**
+  1. `LogTripArgs` + `log_trip` (writes): city, rating 1–5, and, if the user said them, review, dates and money spent. Rules checked in code before saving (city is one of ours, rating 1–5, both dates or neither, end not before start, no future dates, money not negative); all problems are returned at once with "do not change what the user said". Saves with `db.add_trip`.
+  2. `DeleteTripArgs` + `delete_trip` (deletes): finds the trip among **this user's** trips only, asks *"Delete your trip to Porto (5 stars)? This can't be undone."* and deletes only after a yes; a no → "Nothing was deleted. Do not ask again."; unknown id → "Call list_my_trips… Never guess an id."
+  3. Menu: both added to `TOOLS`; `USER_TOOLS = {list_my_trips, log_trip, delete_trip}`; `ASK_FIRST = {delete_trip}`.
+  4. `docs/TOOLS.md`: purpose, parameters, returns and failures of all 4 tools.
+- **Bugs:**
+  - Saw: `ImportError: cannot import name 'LogTripArgs'`. Cause: the class was typed in another copy of the project / the file was not saved. Fix: opened the right file with `code tools.py`, saved.
+  - Saw: `IndentationError: expected an indented block after 'if' statement on line 141`. Cause: one `if` had 8 spaces instead of 4. Fix: moved it back to 4.
+  - Saw: test lines for `log_trip` pasted at the end of `tools.py` (same mistake as Step 17). They would run every time the app imports `tools.py`. Fix: moved them to `try_tools.py`.
+- **Retest (`try_tools.py`):** tests 1–8 unchanged; 9 log a good trip → saved; 10 a trip that breaks 5 rules → all 5 problems, nothing saved; 11 no user → clear error; 12 list → new trip shown; 13 user says no → nothing deleted; 14 user says yes → asked first, then deleted; 15 unknown id → "never guess an id"; 16 list → trip gone. Gemini now sees 4 tools.
+
+
+### Step 20 – City guides for all 30 cities (branch `city-guides`)
+- **Why:** the guidelines require documents the app reads. In our proposal these are the city guides the agent answers from (section 5.5): one Markdown file per city in `data/guides/`, named by the city id, with five sections (Overview, See, Eat, Drink, Areas).
+- **First try – import from Wikivoyage:** `scripts/import_guides.py` downloads each city's Wikivoyage article, keeps five of its sections and cuts each to 1,500 characters. Lisbon and Barcelona were written by hand first, as the format.
+  - Saw: `429 Too Many Requests` twice. Cause: the script asked Wikivoyage for pages too fast. Fix: wait 2 seconds between cities.
+- **Problems found when reading the imported guides:** almost every section cut off mid-sentence; overviews about history or population instead of the city today; "Areas" often taken from "Get around" (buses and cars), because many cities have no "Districts" section; Rome's "See" about ticket discounts with no Colosseum; lines like "Individual listings can be found in…". The agent would have repeated all of this to users.
+- **Change:** as the proposal allows when the import is not usable, we replaced every imported guide with a short guide of our own (drafted with an AI assistant, read and checked by us): 3–6 lines per section, real places only, no cut-offs. Added Valletta and Reykjavik, which the import never reached.
+- **Source line:** first written as "Wikivoyage… adapted by Destiny", which was not true once the text was our own. Changed in all 30 files to "written by the Destiny team (drafted with an AI assistant and checked by us)", with a link to Wikivoyage for more detail.
+- **Kept:** `scripts/import_guides.py`, as the record of the import we tried.
+- **Check:** all 30 cities in `cities.json` have a guide; every guide has the five sections, no "…" cut-offs and the corrected source line.
+
 
 ### Step 21 – MongoDB Atlas set up (branch `mongodb`)
 - **Why:** Streamlit Community Cloud does not keep the app's files between deploys, so `destiny.db` (SQLite) would be lost. The proposal moves users and trips to MongoDB Atlas (section 6).
@@ -280,3 +306,9 @@ Method every time: **run/test → see something wrong → find the cause → cha
 **Result:** The prices are lower and now have a source. Barcelona is still the most expensive and Porto the cheapest. The other 24 cities are still our estimates.
 
 **Next:** Check night prices against Inside Airbnb data (median price for a whole home).
+
+
+### Step 27 – City guides checked (branch `city-guides`)
+- **What we checked:** all 30 guides exist and match the ids in `cities.json`; each has the 5 sections (Overview, See, Eat, Drink, Areas), the source line and a Wikivoyage link; then we read every guide for facts that are wrong or out of date.
+- **Found and fixed:** Copenhagen mentioned Pusher Street in Christiania, which was dug up and closed in April 2024 → removed. Rome didn't mention the €2 fee to get close to the Trevi Fountain (since February 2026) → added.
+- **Lesson:** guides drafted with an AI assistant can contain facts that were true once but have changed, so every guide needs a human check against current sources.

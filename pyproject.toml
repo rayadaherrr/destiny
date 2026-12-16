@@ -9,5 +9,6 @@ dependencies = [
     "pydantic>=2.13.5",
     "pymongo>=4.20.3",
     "python-dotenv>=1.0.0",
+    "requests>=2.34.2",
     "streamlit>=1.63.0",
 ]
