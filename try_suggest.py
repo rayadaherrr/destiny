@@ -22,3 +22,9 @@ for name, trips in journals.items():
     print(name, "| based on journal:", result["based_on_journal"])
     for s in result["suggestions"]:
         print(f"   {s['city']:10} €{s['per_day_eur']}/day  {s['reason']}")
+
+# 5. Same journal as 1, but they told us they want to travel in July: summer weather is used
+result = suggest(journals["1. loves Barcelona and Rome, not Paris"], cities, travel_month=7)
+print("5. like 1, travelling in July | based on journal:", result["based_on_journal"])
+for s in result["suggestions"]:
+    print(f"   {s['city']:10} €{s['per_day_eur']}/day  {s['reason']}")
