@@ -12,7 +12,7 @@ travel times and suggestions.
 | lat, lon | Location of the city centre (west of Greenwich is negative) | Shaahir's geo.py / Google Maps |
 | description | One line about the city, shown on the cards | written by us |
 | avg_night_price_eur | Price per night for a **whole place** (not per person) | first 6 cities: Airbnb averages; Lisbon: Inside Airbnb median for entire homes (Dec 2025); the 23 cities added on 25 Nov: estimates of relative price levels |
-| food_per_day_eur | Food per person per day | estimate |
+| food_per_day_eur | Food per person per day | first 6 cities: 2.5 × Numbeo cheap-meal price, 1 June 2026 (see section 3); other cities: estimate |
 | activities_per_day_eur | Activities per person per day | estimate |
 | tags | What the city is good for: food, culture, architecture, nightlife, beach, nature | chosen by us |
 | climate | Weather in each season (see the rule in section 2) | average daily high temperature of each season |
@@ -44,6 +44,12 @@ Every amount is **per person, for the whole trip**.
 | No dates given | 5 nights, normal season, booking ×1.0 | a rough estimate, shown as such |
 
 The multipliers are our own assumptions, not measured values; they are the same for every city.
+
+### Food per day (demo cities)
+food_per_day_eur = 2.5 × "Meal at an inexpensive restaurant" (Numbeo), rounded.
+2.5 = light breakfast + lunch + dinner (our own assumption).
+Source: Numbeo, snapshot 1 June 2026, read via Expatica cost-of-living pages (checked 16 Dec 2026).
+Applied to: Porto, Lisbon, Madrid, Rome, Paris, Barcelona. The other cities are still our estimates.
 
 ## 4. Travel between any two cities (`travel.py`)
 - Distance: straight-line (haversine) distance between the two cities' lat/lon.

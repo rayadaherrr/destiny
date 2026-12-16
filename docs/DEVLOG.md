@@ -205,3 +205,26 @@ Method every time: **run/test → see something wrong → find the cause → cha
   describe a trip (with Gemini stubbed: success and a 503 error), atlas filter + colour mode + list pick + price
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
+
+## 16 December 2026
+
+### Step 26 – Food prices from a real source (branch `data-docs`)
+
+**Problem:** `food_per_day_eur` in `data/cities.json` was our own guess, with no source. When we compared it with public data, it was 10–30% too high.
+
+**What we did:** For the 6 demo cities, we took Numbeo's "meal at an inexpensive restaurant" price (snapshot of 1 June 2026, read via Expatica's cost-of-living pages). We set a simple rule: food per day = 2.5 × that price, rounded. The 2.5 means a light breakfast + lunch + dinner, and it is our own assumption.
+
+| City | Cheap meal (Numbeo) | Old | New |
+|---|---|---|---|
+| Porto | €12.52 | 35 | 31 |
+| Lisbon | €13.53 | 40 | 34 |
+| Madrid | €15.62 | 40 | 39 |
+| Rome | €15.62 | 45 | 39 |
+| Paris | €15.62 | 50 | 39 |
+| Barcelona | €16.66 | 45 | 42 |
+
+**How we tested:** We loaded all 30 cities with the `City` model ("30 cities OK") and ran `try_tools.py`. All tests passed, and `find_trips` uses the new prices.
+
+**Result:** The prices are lower and now have a source. Barcelona is still the most expensive and Porto the cheapest. The other 24 cities are still our estimates.
+
+**Next:** Check night prices against Inside Airbnb data (median price for a whole home).
