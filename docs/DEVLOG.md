@@ -206,6 +206,7 @@ Method every time: **run/test → see something wrong → find the cause → cha
   (end before start → `find_trips` problem), navigation and logout. Also tested at 390 px with touch and with reduced motion.
   No console errors.
 
+
 ### Step 21 – MongoDB Atlas set up (branch `mongodb`)
 - **Why:** Streamlit Community Cloud does not keep the app's files between deploys, so `destiny.db` (SQLite) would be lost. The proposal moves users and trips to MongoDB Atlas (section 6).
 - **Done:** new Atlas project "Destiny" with a free M0 cluster on AWS in an EU region; a database user for the app; our IP added to the access list. The connection string is in `.env` as `MONGODB_URI` (never committed); `.env.example` lists `MONGODB_URI=` empty.
@@ -226,6 +227,21 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Still to do:** climate in the coming season; connect to the My plans page.
 
 
+### Step 24 – Privacy and AI notices (branch `privacy`)
+- **Why:** the guidelines require compliance: users must be told they are talking to an AI system (EU AI Act) and what personal data the app keeps (GDPR). The proposal also lists "amount spent visible to other travellers" as a known issue to fix.
+- **Changes:**
+  1. Trip finder (`ui/assets/finder.js`): a notice under the intro: "Destiny uses an AI system (Google Gemini) to understand what you write. It can make mistakes. Prices are estimates from our own data, not live prices."
+  2. Sign-up page (`ui/assets/auth.js`): a notice under the form saying what is stored (username, salted password hash, logged trips), that other travellers see trips and reviews but not amounts, and that trip-finder text is sent to Google Gemini.
+  3. `auth.css`, `finder.css`: the notices use normal sentence case (the `.k` label style is uppercase and was hard to read).
+  4. `views/profile.py`: `profile_data` sends `budget_eur` only for your own profile (`if own else None`). The amount is never sent to the browser for other travellers, so it can't be found with developer tools either.
+- **Bugs:**
+  - Saw: the notices did not appear. Cause: `ui/components.py` reads the asset files once when the app starts. Fix: stop and restart the app, then hard-refresh the browser.
+  - Saw: the sign-up notice was squeezed into a narrow column. Cause: `.actions__note` has `max-width: 22ch`. Fix: kept the short password line there and moved the notice into its own paragraph.
+  - Saw: a duplicated opening `<span>` tag after pasting. Fix: removed one.
+- **Retest:** own profile shows "€… per person"; another traveller's profile shows no amounts; both notices visible after a restart.
+- **Still to do:** account deletion (waits for Shaahir's `store.py`).
+
+
 ### Step 25 – Suggested trips, version 3: climate (branch `suggest`)
 - **Why:** the proposal ranks suggestions also by "the climate in the coming season" (section 5.3). Version 2 used only tags and price, so a beach lover could get Copenhagen in January.
 - **First change – weather next month:**
@@ -240,3 +256,4 @@ Method every time: **run/test → see something wrong → find the cause → cha
   - No month given → winter: Barcelona + Rome → Seville, Valencia, Florence ("mild in winter" for the first two; v2 gave Florence, Copenhagen, Lisbon). Berlin + Amsterdam → Dublin, Prague, Budapest (unchanged: they like cooler places). One loved trip and empty journal → unchanged (3 cheapest).
   - New test 5, same journal with `travel_month=7` → summer: Lisbon, Copenhagen, Vienna ("warm in summer").
 - **Still to do:** show the suggestions on the My plans page, passing the travel month when the user gives one.
+

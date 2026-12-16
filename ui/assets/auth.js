@@ -46,6 +46,7 @@ export default defineComponent((root, api) => {
               ${btn("Log in", 'type="submit"', "submit")}
               <span class="k actions__note">Your password is stored as a salted hash.</span>
             </div>
+            <p class="k privacy-note">Destiny stores your username, a salted hash of your password and the trips you log. Other travellers see your trips and reviews, not what you spent. What you type in the trip finder is sent to Google Gemini, an AI system.</p>
           </form>
         </div>
       </div>
