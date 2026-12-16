@@ -43,7 +43,7 @@ def profile_data(user_id, own):
             "review": trip["review"],
             "start_date": trip["start_date"],
             "end_date": trip["end_date"],
-            "budget_eur": trip["budget_eur"],
+            "budget_eur": trip["budget_eur"] if own else None,   # amounts are private: only you see what you spent
         })
     return {
         "id": user["id"], "username": user["username"], "bio": user["bio"], "own": own,

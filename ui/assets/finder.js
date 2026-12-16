@@ -24,6 +24,7 @@ export default defineComponent((root, api) => {
       <h1 class="display title" data-reveal="lines">Where to,<br><em>next?</em></h1>
       <div class="hero__row">
         <p class="lede" data-reveal="up" data-delay="0.3">Say it the way you'd text a friend, or wander the atlas and pick a city. Every number comes from the same pricing rules.</p>
+        <p class="k ai-note" data-reveal="up" data-delay="0.35">Destiny uses an AI system (Google Gemini) to understand what you write. It can make mistakes. Prices are estimates from our own data, not live prices.</p>
         <div class="seg modes" role="tablist" data-reveal="up" data-delay="0.4">
           <span class="seg__pill"></span>
           <button role="tab" data-mode="describe">A — Describe it</button>
