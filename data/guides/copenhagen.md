@@ -9,7 +9,7 @@ Copenhagen is Denmark's capital: colourful harbour houses, design, bicycles ever
 - The Little Mermaid: the small statue from Hans Christian Andersen's fairy tale.
 - Christiansborg Palace: the parliament, with a free tower and a great view.
 - Rosenborg Castle: a Renaissance castle with the Danish Crown Jewels.
-- Freetown Christiania: an alternative community with its own rules (no photos on Pusher Street).
+- Freetown Christiania: an alternative community with its own rules. Be respectful and ask before taking photos of people.
 
 ## Eat
 - Smørrebrød: open sandwiches on rye bread with toppings like herring, egg or roast beef.

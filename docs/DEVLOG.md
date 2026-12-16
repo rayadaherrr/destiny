@@ -231,3 +231,8 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Source line:** first written as "Wikivoyage… adapted by Destiny", which was not true once the text was our own. Changed in all 30 files to "written by the Destiny team (drafted with an AI assistant and checked by us)", with a link to Wikivoyage for more detail.
 - **Kept:** `scripts/import_guides.py`, as the record of the import we tried.
 - **Check:** all 30 cities in `cities.json` have a guide; every guide has the five sections, no "…" cut-offs and the corrected source line.
+
+### Step 27 – City guides checked (branch `city-guides`)
+- **What we checked:** all 30 guides exist and match the ids in `cities.json`; each has the 5 sections (Overview, See, Eat, Drink, Areas), the source line and a Wikivoyage link; then we read every guide for facts that are wrong or out of date.
+- **Found and fixed:** Copenhagen mentioned Pusher Street in Christiania, which was dug up and closed in April 2024 → removed. Rome didn't mention the €2 fee to get close to the Trevi Fountain (since February 2026) → added.
+- **Lesson:** guides drafted with an AI assistant can contain facts that were true once but have changed, so every guide needs a human check against current sources.

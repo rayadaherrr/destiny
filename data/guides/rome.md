@@ -7,7 +7,7 @@ Rome is an open-air museum where people still live their everyday lives: you can
 - Colosseum and Roman Forum: the heart of ancient Rome. Book a combined ticket online, and go early in the morning.
 - Vatican Museums and Sistine Chapel: huge, so pick a few highlights. St Peter's Basilica next door is free to enter.
 - Pantheon: a 2,000-year-old temple with a hole in its dome that lets the sky in.
-- Trevi Fountain: throw a coin over your shoulder to make sure you come back. Early morning is the quietest time.
+- Trevi Fountain: throw a coin over your shoulder to make sure you come back. Getting close to the basin costs €2 (since February 2026); the view from the square is free. Early morning is the quietest time.
 - Spanish Steps and Piazza Navona: two of the city's most famous meeting places, great for people-watching.
 - Villa Borghese: a big park for a break from the crowds, with the Borghese Gallery inside (book ahead).
 
