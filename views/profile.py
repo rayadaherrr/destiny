@@ -10,6 +10,7 @@ import streamlit as st
 
 import db
 from tools import load_cities
+from suggest import suggest
 from ui import components as ui
 
 KEY = "d-journal"   # the component's key: its actions are read from st.session_state[KEY]
@@ -118,6 +119,7 @@ if picked not in other_ids:
 ui.journal(
     {
         "me": profile_data(my_id, own=True),
+        "suggestions": suggest(db.user_trips(my_id), cities),
         "cities": [{"id": c.id, "name": c.name, "country": c.country} for c in cities],
         "today": datetime.date.today().isoformat(),
         "flash": st.session_state.get("journal_flash"),

@@ -37,6 +37,7 @@ export default defineComponent((root, api) => {
     </div>
 
     <section class="tab" data-pane="mine">
+      <div class="suggest wrap"></div>
       <div class="log wrap">
         <button class="log__head" data-act="toggle-log" aria-expanded="false" data-cursor-label="Open">
           <span class="k">+ New entry</span>
@@ -258,6 +259,26 @@ export default defineComponent((root, api) => {
     } else shake(msg);
   }
 
+  /* ------------------------------------------------------------ suggested for you (from suggest.py) */
+  function renderSuggest(s) {
+    const el = $(".suggest");
+    if (!s || !s.suggestions || !s.suggestions.length) { el.innerHTML = ""; return; }
+    el.innerHTML = `
+      <div class="suggest__head">
+        <span class="k">${s.based_on_journal ? "Based on the trips you loved" : "To get you started"}</span>
+        <h2 class="display suggest__title">Suggested for you</h2>
+        ${s.note ? `<p class="suggest__note">${esc(s.note)}</p>` : ""}
+      </div>
+      <div class="suggest__grid">${s.suggestions.map((x, i) => `
+        <article class="suggest__card">
+          <span class="k">${pad2(i + 1)}</span>
+          <h3 class="display suggest__city">${esc(x.city)}</h3>
+          <p class="suggest__why">${esc(x.reason)}</p>
+          <span class="k">about ${eur(x.per_day_eur)} a day</span>
+        </article>`).join("")}
+      </div>`;
+  }
+
   /* ------------------------------------------------------------ trip list */
   function dateRange(t) {
     if (!t.start_date || !t.end_date) return "";
@@ -431,6 +452,7 @@ export default defineComponent((root, api) => {
         renderList(root.querySelector("[data-list=mine]"), data.me.trips, true, "No trips logged yet.");
         cache.me = data.me;
       }
+      if (!same(cache.sug, data.suggestions)) { renderSuggest(data.suggestions); cache.sug = data.suggestions; }
       if (!same(cities, data.cities)) { cities = data.cities || []; renderLog(); }
       if (!same(cache.others, data.others) || cache.pick !== data.traveller_id) {
         renderPeople(data.others || [], data.traveller_id);
