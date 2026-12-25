@@ -5,6 +5,7 @@ Run once, by hand:  uv run python scripts/import_guides.py
 Cities that already have a guide are skipped (e.g. lisbon, barcelona, porto).
 Read every guide it writes, and fix it, before committing it.
 """
+
 import json
 import re
 import time
@@ -17,7 +18,7 @@ CITIES_FILE = ROOT / "data" / "cities.json"
 GUIDES = ROOT / "data" / "guides"
 API = "https://en.wikivoyage.org/w/api.php"
 HEADERS = {"User-Agent": "DestinyCapstone/0.1 (NOVA IMS student project)"}
-MAX_CHARS = 1500   # the proposal: each section is cut to 1,500 characters
+MAX_CHARS = 1500  # the proposal: each section is cut to 1,500 characters
 
 # Our section -> the Wikivoyage sections it can come from (the first one found wins)
 SECTIONS = {
@@ -34,8 +35,14 @@ TITLES = {"las-palmas": "Las Palmas de Gran Canaria"}
 
 def fetch(title):
     """The whole Wikivoyage article as plain text ('' if there is none)."""
-    params = {"action": "query", "prop": "extracts", "explaintext": 1,
-              "redirects": 1, "titles": title, "format": "json"}
+    params = {
+        "action": "query",
+        "prop": "extracts",
+        "explaintext": 1,
+        "redirects": 1,
+        "titles": title,
+        "format": "json",
+    }
     response = requests.get(API, params=params, headers=HEADERS, timeout=30)
     response.raise_for_status()
     page = next(iter(response.json()["query"]["pages"].values()))
@@ -67,7 +74,7 @@ def main():
             print(f"skip   {city['id']} (already has a guide)")
             continue
         title = TITLES.get(city["id"], city["name"])
-        time.sleep(2)                 # be polite: Wikivoyage blocks programs that ask too fast
+        time.sleep(2)  # be polite: Wikivoyage blocks programs that ask too fast
         text = fetch(title)
         if not text:
             print(f"MISSING {city['id']}: no Wikivoyage article called '{title}'")
