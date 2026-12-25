@@ -8,6 +8,7 @@ back (trigger values for one-off actions, state values for selections).
 Cursor tracking, hover effects, smooth scrolling and animations stay entirely
 in the browser: they never send anything to Python and never cause a rerun.
 """
+
 import json
 import re
 from pathlib import Path
@@ -48,9 +49,13 @@ def _umd(name):
 _RUNTIME = st.components.v2.component(
     "destiny_runtime",
     js=(
-        "window.__destinyAtlas = " + _read("atlas.json") + ";\n"
-        + "".join(_umd(f"vendor/{name}") for name in
-                  ("gsap.min.js", "ScrollTrigger.min.js", "SplitText.min.js", "lenis.min.js"))
+        "window.__destinyAtlas = "
+        + _read("atlas.json")
+        + ";\n"
+        + "".join(
+            _umd(f"vendor/{name}")
+            for name in ("gsap.min.js", "ScrollTrigger.min.js", "SplitText.min.js", "lenis.min.js")
+        )
         + _read("runtime.js")
         + "\nexport default function () { if (window.__destiny) window.__destiny.boot(); }\n"
     ),
@@ -76,28 +81,45 @@ def runtime():
 
 def auth(*, error=None, nonce=None, cities=(), on_submit=_noop):
     """Log in / create account. Sends {mode, username, password, nonce} on submit."""
-    return _AUTH(key="d-auth", data={"error": error, "nonce": nonce, "cities": list(cities)},
-                 on_submit_change=on_submit)
+    return _AUTH(
+        key="d-auth",
+        data={"error": error, "nonce": nonce, "cities": list(cities)},
+        on_submit_change=on_submit,
+    )
 
 
 def shell(*, username, page, pages):
     """Fixed navigation. Returns triggers `navigate` (page id) and `logout`."""
-    return _SHELL(key="d-shell", data={"username": username, "page": page, "pages": pages},
-                  on_navigate_change=_noop, on_logout_change=_noop)
+    return _SHELL(
+        key="d-shell",
+        data={"username": username, "page": page, "pages": pages},
+        on_navigate_change=_noop,
+        on_logout_change=_noop,
+    )
 
 
 def journal(data, *, on_log, on_delete, on_bio, on_traveller):
-    return _JOURNAL(key="d-journal", data=data,
-                    default={"traveller": data.get("traveller_id")},
-                    on_log_change=on_log, on_delete_change=on_delete,
-                    on_bio_change=on_bio, on_traveller_change=on_traveller)
+    return _JOURNAL(
+        key="d-journal",
+        data=data,
+        default={"traveller": data.get("traveller_id")},
+        on_log_change=on_log,
+        on_delete_change=on_delete,
+        on_bio_change=on_bio,
+        on_traveller_change=on_traveller,
+    )
 
 
 def finder(data, *, on_prompt, on_price, on_city, on_filters):
-    return _FINDER(key="d-finder", data=data,
-                   default={"city": data["atlas"]["selected"], "filters": data["atlas"]["filters"]},
-                   on_prompt_change=on_prompt, on_price_change=on_price,
-                   on_city_change=on_city, on_filters_change=on_filters)
+    return _FINDER(
+        key="d-finder",
+        data=data,
+        default={"city": data["atlas"]["selected"], "filters": data["atlas"]["filters"]},
+        on_prompt_change=on_prompt,
+        on_price_change=on_price,
+        on_city_change=on_city,
+        on_filters_change=on_filters,
+    )
 
 
 def footer(page, cities):
