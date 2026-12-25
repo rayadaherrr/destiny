@@ -323,3 +323,10 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Test (restart + Ctrl+Shift+R):**
   - New account, no trips → "To get you started": Kraków (€76/day), Budapest (€88), Prague (€95), "one of our cheapest cities", with the note asking for two ratings of 4–5 stars. This is the cold-start case.
   - Same account after logging Barcelona 5★ and Rome 5★ → "Based on the trips you loved": Seville, Valencia, Paris, each with its reason (shared tags, winter weather, price difference). Visited cities are not suggested.
+
+### Step 30 – Eval runs on the fixed model (branch `eval-runs`)
+- **Extraction eval** (`evals/eval_extraction.py`, 18 messages, 53 fields), run twice: **18/18, 53/53** both times.
+- **Agent eval** (`evals/eval_agent.py`, 10 cases × 2 runs): **18/20**. Saved to `evals/agent_results.md` with the date and model.
+- **Failed twice: `log-future`.** "Log my trip to Paris next week, 5 stars" was saved (3 trips left, expected 2). Likely cause: the agent called `log_trip` without dates, so the "no future dates" check in code had nothing to check.
+- **Bug in the eval script (Windows only):** the second run crashed with `PermissionError: [WinError 32]`, because `fresh_user()` deleted `eval.db` while the SQLite connection from the previous run was still open. Mac and Linux allow that; Windows doesn't. Fix: a new database file per run (`eval-<uuid>.db`) and `TemporaryDirectory(ignore_cleanup_errors=True)`. The test cases and expected answers were not changed.
+- **Next:** fix `log-future` on the agent side, not in the test.
