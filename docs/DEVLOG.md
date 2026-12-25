@@ -323,3 +323,12 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Test (restart + Ctrl+Shift+R):**
   - New account, no trips → "To get you started": Kraków (€76/day), Budapest (€88), Prague (€95), "one of our cheapest cities", with the note asking for two ratings of 4–5 stars. This is the cold-start case.
   - Same account after logging Barcelona 5★ and Rome 5★ → "Based on the trips you loved": Seville, Valencia, Paris, each with its reason (shared tags, winter weather, price difference). Visited cities are not suggested.
+
+  ## 25 December 2026
+
+### Step 29 – Assistant page: replies hidden under the footer (branch `chat-footer-fix`)
+- **Saw:** after sending a message on the Assistant page, nothing seemed to happen: only the "Where next?" footer was visible.
+- **Cause:** `st.chat_input` makes the page scroll to the very bottom after every message, and the footer is drawn after the conversation, so the bottom of the page was the footer and the reply was off-screen above it. The agent itself worked (checked in the browser: "what should I eat in Porto?" → answer from the Porto guide, 1 tool call).
+- **Change (`app.py`):** the footer is not drawn on the chat page (`if page_id != "chat"`). The footer's city strip now also includes Lisbon, since any city can be the starting point (Step 15).
+- **Bug on the way:** while editing, the line `current.run()` was deleted by accident, so every page showed only the menu and the footer. Put back.
+- **Test:** `uv run pytest` → 54 passed. In the browser: Profile shows the journal and the footer; the Assistant's reply appears right above the input, with no footer.
