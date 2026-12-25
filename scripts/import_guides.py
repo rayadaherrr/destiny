@@ -44,13 +44,13 @@ def fetch(title):
 
 def split_sections(text):
     """Cut the article at its main headings ('== See ==') -> {"See": "...", ...}."""
-    parts = re.split(r"^== ([^=].*?) ==\s*$", text, flags=re.M)
+    parts = re.split(r"^== ([^=].*?) ==\s*$", text, flags=re.MULTILINE)
     return {parts[i].strip(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
 
 
 def clean(text):
     """Small headings become 'Name:', blank lines are tidied, and the text is cut to MAX_CHARS."""
-    text = re.sub(r"^=+ (.*?) =+\s*$", r"\1:", text, flags=re.M)
+    text = re.sub(r"^=+ (.*?) =+\s*$", r"\1:", text, flags=re.MULTILINE)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS].rsplit(" ", 1)[0] + " …"

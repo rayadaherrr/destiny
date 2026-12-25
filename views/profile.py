@@ -7,6 +7,7 @@ gathers plain data for the journal component and handles the actions it sends.
 import datetime
 
 import streamlit as st
+
 from destiny import store as db
 from destiny.catalog import load_cities
 from destiny.suggest import suggest
