@@ -178,8 +178,7 @@ export default defineComponent((root, api) => {
   const SEG = [["travel_eur", "Travel"], ["stay_eur", "Stay"], ["food_eur", "Food"], ["activities_eur", "Activities"]];
   function tripCard(t, i) {
     const word = t.people === 1 ? "person" : "people";
-    const meta = `${t.nights} nights · ${t.people} ${word} · ${t.season} season · ${+t.travel_hours} h by ${t.travel_mode} · ${t.tags.join(", ")}`;
-    const total = t.total_eur || 1;
+    const meta = `${t.nights} nights${t.nights_assumed ? " (assumed)" : ""} · ${t.people} ${word} · ${t.season} season · ${+t.travel_hours} h by ${t.travel_mode} · ${t.tags.join(", ")}`;    const total = t.total_eur || 1;
     const segs = SEG.map(([k, label], j) => `<span class="bar__seg bar__seg--${j}" style="flex-grow:${Math.max(0.001, t[k] / total)}" data-reveal="line" data-delay="${0.15 + j * 0.08}"></span>`).join("");
     const legend = SEG.map(([k, label], j) => `<div class="cost"><span class="cost__dot bar__seg--${j}"></span><span class="k">${label}</span><span class="cost__v">${eur(t[k])}</span></div>`).join("");
     return `

@@ -14,3 +14,5 @@
 {"message": "Somewhere with beaches and bars this summer", "expected": {"interests": ["beach", "nightlife"], "start_date": null, "end_date": null}, "note": "no exact dates; 'this summer' is lost until we add a month/season field"}
 {"message": "hello", "expected": {"origin": "lisbon", "destination": null, "people": 1, "budget_per_person_eur": null, "interests": []}, "note": "nothing said: defaults"}
 {"message": "I want to go to Ibiza", "expected": {"origin": "lisbon", "destination": "ibiza"}, "note": "city we don't have: Gemini should still fill it in, find_trips then says it's not ours"}
+{"message": "A weekend in Porto in May, just me", "expected": {"destination": "porto", "people": 1, "nights": 2, "month": 5, "start_date": null, "end_date": null}}
+{"message": "Somewhere warm for a week this summer, two of us", "expected": {"people": 2, "nights": 7, "month": 7, "climate_wanted": "warm", "start_date": null}}

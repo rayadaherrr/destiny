@@ -2,22 +2,24 @@
 Trip finder: describe a trip (Gemini reads it), or pick a city on the map.
 
 The logic is the same as before: extract_request() turns text into a TripRequest,
-find_trips() prices every city, map_rows() colours the map. This file only turns
+search_trips() prices every city, map_rows() colours the map. This file only turns
 their results into plain data for the finder component and handles its actions.
 """
+
 import datetime
 
 import streamlit as st
 
-import config
-import db
-from travel import travel_between
-from pricing import estimate_cost
-from schemas import TripRequest
-from tools import find_trips, load_cities
+from destiny import config
+from destiny import store as db
+from destiny.catalog import load_cities
+from destiny.pricing import estimate_cost
+from destiny.schemas import TripRequest
+from destiny.tools import search_trips
+from destiny.travel import travel_between
 from ui import components as ui
 
-KEY = "d-finder"   # the component's key: its actions are read from st.session_state[KEY]
+KEY = "d-finder"  # the component's key: its actions are read from st.session_state[KEY]
 
 cities = load_cities()
 by_id = {c.id: c for c in cities}
@@ -25,9 +27,16 @@ my_id = st.session_state.user_id
 
 # A typical trip, used only to colour the map: 1 person, no dates (5 nights, normal season)
 BASELINE = TripRequest(
-    origin="lisbon", start_date=None, end_date=None, people=1,
-    budget_per_person_eur=None, max_travel_hours=None, destination=None,
-    interests=[], climate_wanted=None, cheaper_than=None,
+    origin="lisbon",
+    start_date=None,
+    end_date=None,
+    people=1,
+    budget_per_person_eur=None,
+    max_travel_hours=None,
+    destination=None,
+    interests=[],
+    climate_wanted=None,
+    cheaper_than=None,
 )
 
 # colour mode -> (which number to use, is lower better?, colour-bar title)
@@ -55,8 +64,16 @@ def my_ratings():
 
 
 def city_info(city):
-    return {"id": city.id, "name": city.name, "country": city.country, "lat": city.lat, "lon": city.lon,
-            "description": city.description, "tags": list(city.tags), "climate": city.climate.model_dump()}
+    return {
+        "id": city.id,
+        "name": city.name,
+        "country": city.country,
+        "lat": city.lat,
+        "lon": city.lon,
+        "description": city.description,
+        "tags": list(city.tags),
+        "climate": city.climate.model_dump(),
+    }
 
 
 def trip_card(t, budget, mine):
@@ -71,25 +88,40 @@ def trip_card(t, budget, mine):
     rating = mine.get(t["city_id"])
     return {
         "city": city_info(by_id[t["city_id"]]),
-        "nights": t["nights"], "people": t["people"], "season": t["season"],
-        "travel_hours": t["travel_hours"], "travel_mode": t["travel_mode"], "tags": t["tags"],
-        "travel_eur": t["travel_eur"], "stay_eur": t["stay_eur"],
-        "food_eur": t["food_eur"], "activities_eur": t["activities_eur"], "total_eur": total,
-        "status": status, "status_text": text,
+        "nights": t["nights"],
+        "nights_assumed": t["nights_assumed"],
+        "people": t["people"],
+        "season": t["season"],
+        "travel_hours": t["travel_hours"],
+        "travel_mode": t["travel_mode"],
+        "tags": t["tags"],
+        "travel_eur": t["travel_eur"],
+        "stay_eur": t["stay_eur"],
+        "food_eur": t["food_eur"],
+        "activities_eur": t["activities_eur"],
+        "total_eur": total,
+        "status": status,
+        "status_text": text,
         "my_rating": round(rating) if rating else None,
     }
 
 
 def trips_for(request):
     """Search with the same tool the agent will use (the old show_trips(), as data)."""
-    result = find_trips(request)
+    result = search_trips(request)
     if not result["found"]:
         problems = result.get("problems", [])
-        return {"found": False, "problems": problems,
-                "note": None if problems else "No city matches every limit. Try relaxing one."}
+        return {
+            "found": False,
+            "problems": problems,
+            "note": None if problems else "No city matches every limit. Try relaxing one.",
+        }
     mine = my_ratings()
-    return {"found": True, "budget": request.budget_per_person_eur,
-            "trips": [trip_card(t, request.budget_per_person_eur, mine) for t in result["trips"]]}
+    return {
+        "found": True,
+        "budget": request.budget_per_person_eur,
+        "trips": [trip_card(t, request.budget_per_person_eur, mine) for t in result["trips"]],
+    }
 
 
 def understood(r):
@@ -99,8 +131,12 @@ def understood(r):
         parts.append(f"to {r.destination.title()}")
     if r.start_date and r.end_date:
         parts.append(f"{r.start_date:%d %b} – {r.end_date:%d %b %Y}")
+    elif r.nights:
+        parts.append(f"{r.nights} {'night' if r.nights == 1 else 'nights'}")
     else:
         parts.append("no dates (rough 5-night estimate)")
+    if r.month and not r.start_date:
+        parts.append(f"in {datetime.date(2000, r.month, 1):%B}")
     if r.budget_per_person_eur:
         parts.append(f"€{r.budget_per_person_eur:.0f} each")
     if r.interests:
@@ -116,7 +152,7 @@ def understood(r):
 
 def map_rows(cities_to_show, color_mode):
     """One row per city for the map, using real data from cities.json and your ratings."""
-    my_trips = db.user_trips(my_id)          # one database query, not one per city
+    my_trips = db.user_trips(my_id)  # one database query, not one per city
     metrics = {}
     for c in cities_to_show:
         mine = [t["rating"] for t in my_trips if t["city_id"] == c.id]
@@ -131,7 +167,7 @@ def map_rows(cities_to_show, color_mode):
     key, lower_is_better, scale_label = COLOR_MODES[color_mode]
     known = [m[key] for m in metrics.values() if m[key] is not None]
     if key == "rating":
-        low, high = 1, 5                     # ratings always use the full 1-5 scale
+        low, high = 1, 5  # ratings always use the full 1-5 scale
     else:
         low, high = (min(known), max(known)) if known else (0, 1)
     span = (high - low) or 1.0
@@ -140,21 +176,34 @@ def map_rows(cities_to_show, color_mode):
     for c in cities_to_show:
         m = metrics[c.id]
         if m[key] is None:
-            score = 0.5                      # no data: neutral middle colour
+            score = 0.5  # no data: neutral middle colour
         else:
             score = (m[key] - low) / span
             if lower_is_better:
                 score = 1 - score
-        details = " · ".join([
-            f"€{m['price']:.0f} for a typical 5-night trip" if m["price"] is not None else "no price data",
-            f"{m['hours']:g} h from {BASELINE.origin.title()}" if m["hours"] is not None else "no travel data",
-            f"you: {m['rating']:.1f} ★" if m["rating"] is not None else "you: not rated yet",
-        ])
-        rows.append({
-            "id": c.id, "city": c.name, "country": c.country,
-            "lat": c.lat, "lon": c.lon,
-            "metric_val": score, "details": details, "scale_label": scale_label,
-        })
+        details = " · ".join(
+            [
+                f"€{m['price']:.0f} for a typical 5-night trip"
+                if m["price"] is not None
+                else "no price data",
+                f"{m['hours']:g} h from {BASELINE.origin.title()}"
+                if m["hours"] is not None
+                else "no travel data",
+                f"you: {m['rating']:.1f} ★" if m["rating"] is not None else "you: not rated yet",
+            ]
+        )
+        rows.append(
+            {
+                "id": c.id,
+                "city": c.name,
+                "country": c.country,
+                "lat": c.lat,
+                "lon": c.lon,
+                "metric_val": score,
+                "details": details,
+                "scale_label": scale_label,
+            }
+        )
     return rows
 
 
@@ -171,11 +220,14 @@ def on_prompt():
     try:
         # Imported here, not at the top: extraction.py creates the Gemini client on import,
         # which raises when there is no key, and the page should show the "no API key" message instead.
-        from extraction import extract_request
+        from destiny.extraction import extract_request
+
         st.session_state.prompt_request = extract_request(text)
-    except Exception as e:
-        st.session_state.prompt_error = {"title": f"Gemini call failed: {type(e).__name__}",
-                                         "detail": str(e)[:300]}
+    except Exception as e:  # noqa: BLE001 - any failure becomes a message on the page
+        st.session_state.prompt_error = {
+            "title": f"Gemini call failed: {type(e).__name__}",
+            "detail": str(e)[:300],
+        }
 
 
 def on_price():
@@ -201,15 +253,21 @@ def on_price():
     except (TypeError, ValueError):
         budget = None
     st.session_state.map_request = TripRequest(
-        origin="lisbon", destination=city_id,
-        start_date=as_date(form.get("start")), end_date=as_date(form.get("end")), people=people,
+        origin="lisbon",
+        destination=city_id,
+        start_date=as_date(form.get("start")),
+        end_date=as_date(form.get("end")),
+        people=people,
         budget_per_person_eur=budget or None,
-        max_travel_hours=None, interests=[], climate_wanted=None, cheaper_than=None,
+        max_travel_hours=None,
+        interests=[],
+        climate_wanted=None,
+        cheaper_than=None,
     )
 
 
 def on_selection():
-    pass   # the picked city and the map filters are state values: they are read below
+    pass  # the picked city and the map filters are state values: they are read below
 
 
 # ------------------------------------------------------------ render
@@ -219,7 +277,8 @@ selected_tags = [t for t in (filters.get("tags") or []) if t in all_tags]
 color_mode = filters.get("color") if filters.get("color") in COLOR_MODES else next(iter(COLOR_MODES))
 
 filtered_cities = [
-    c for c in cities
+    c
+    for c in cities
     if c.id != BASELINE.origin and (not selected_tags or any(tag in selected_tags for tag in c.tags))
 ]
 rows = map_rows(filtered_cities, color_mode)
@@ -237,32 +296,46 @@ today = datetime.date.today()
 origin = by_id[BASELINE.origin]
 
 ui.finder(
-    ui.to_json_safe({
-        "api_key": bool(config.API_KEY),
-        "examples": EXAMPLES,
-        "prompt": {
-            "text": st.session_state.get("prompt_text", ""),
-            "nonce": st.session_state.get("prompt_nonce"),
-            "error": st.session_state.get("prompt_error"),
-            "understood": understood(prompt_request) if prompt_request else None,
-            "results": trips_for(prompt_request) if prompt_request else None,
-        },
-        "atlas": {
-            "rows": rows,
-            "modes": [{"id": name, "scale": label} for name, (_, _, label) in COLOR_MODES.items()],
-            "all_tags": all_tags,
-            "filters": {"tags": selected_tags, "color": color_mode},
-            "selected": city_id,
-            "origin": {"id": origin.id, "name": origin.name, "lat": origin.lat, "lon": origin.lon},
-            "defaults": {"start": (today + datetime.timedelta(days=30)).isoformat(),
-                         "end": (today + datetime.timedelta(days=35)).isoformat(), "people": 1},
-            "price_nonce": st.session_state.get("price_nonce"),
-            "results": trips_for(map_request) if map_request and map_request.destination == city_id else None,
-            "request": {
-                "start": map_request.start_date, "end": map_request.end_date,
-                "people": map_request.people, "budget": map_request.budget_per_person_eur,
-            } if map_request and map_request.destination == city_id else None,
-        },
-    }),
-    on_prompt=on_prompt, on_price=on_price, on_city=on_selection, on_filters=on_selection,
+    ui.to_json_safe(
+        {
+            "api_key": bool(config.API_KEY),
+            "examples": EXAMPLES,
+            "prompt": {
+                "text": st.session_state.get("prompt_text", ""),
+                "nonce": st.session_state.get("prompt_nonce"),
+                "error": st.session_state.get("prompt_error"),
+                "understood": understood(prompt_request) if prompt_request else None,
+                "results": trips_for(prompt_request) if prompt_request else None,
+            },
+            "atlas": {
+                "rows": rows,
+                "modes": [{"id": name, "scale": label} for name, (_, _, label) in COLOR_MODES.items()],
+                "all_tags": all_tags,
+                "filters": {"tags": selected_tags, "color": color_mode},
+                "selected": city_id,
+                "origin": {"id": origin.id, "name": origin.name, "lat": origin.lat, "lon": origin.lon},
+                "defaults": {
+                    "start": (today + datetime.timedelta(days=30)).isoformat(),
+                    "end": (today + datetime.timedelta(days=35)).isoformat(),
+                    "people": 1,
+                },
+                "price_nonce": st.session_state.get("price_nonce"),
+                "results": trips_for(map_request)
+                if map_request and map_request.destination == city_id
+                else None,
+                "request": {
+                    "start": map_request.start_date,
+                    "end": map_request.end_date,
+                    "people": map_request.people,
+                    "budget": map_request.budget_per_person_eur,
+                }
+                if map_request and map_request.destination == city_id
+                else None,
+            },
+        }
+    ),
+    on_prompt=on_prompt,
+    on_price=on_price,
+    on_city=on_selection,
+    on_filters=on_selection,
 )

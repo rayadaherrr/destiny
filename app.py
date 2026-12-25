@@ -1,13 +1,14 @@
 import streamlit as st
 
-import db
-from tools import load_cities
+from destiny import store as db
+from destiny import tracing
+from destiny.catalog import load_cities
 from ui import components as ui
 
-st.set_page_config(page_title="Destiny", page_icon="✈️", layout="wide",
-                   initial_sidebar_state="collapsed")
-db.init_db()   # creates destiny.db and the tables the first time
-ui.runtime()   # global styles + motion runtime (cursor, smooth scroll, animations)
+st.set_page_config(page_title="Destiny", page_icon="✈️", layout="wide", initial_sidebar_state="collapsed")
+db.init_db()  # creates destiny.db and the tables the first time
+tracing.setup()  # the process's one Langfuse client; off and quiet without keys
+ui.runtime()  # global styles + motion runtime (cursor, smooth scroll, animations)
 
 cities = load_cities()
 
@@ -41,7 +42,7 @@ if "user_id" not in st.session_state:
     st.stop()
 
 user = db.get_user(st.session_state.user_id)
-if user is None:                      # the account no longer exists (e.g. the database was reset)
+if user is None:  # the account no longer exists (e.g. the database was reset)
     st.session_state.clear()
     st.rerun()
 
@@ -49,12 +50,16 @@ if user is None:                      # the account no longer exists (e.g. the d
 PAGES = {
     "profile": st.Page("views/profile.py", title="Profile", url_path="profile", default=True),
     "finder": st.Page("views/trip_finder.py", title="Trip finder", url_path="finder"),
+    "chat": st.Page("views/chat.py", title="Assistant", url_path="assistant"),
 }
 current = st.navigation(list(PAGES.values()), position="hidden")
 page_id = next(key for key, page in PAGES.items() if page.title == current.title)
 
-nav = ui.shell(username=user["username"], page=page_id,
-               pages=[{"id": key, "title": page.title} for key, page in PAGES.items()])
+nav = ui.shell(
+    username=user["username"],
+    page=page_id,
+    pages=[{"id": key, "title": page.title} for key, page in PAGES.items()],
+)
 if nav.navigate in PAGES and nav.navigate != page_id:
     st.switch_page(PAGES[nav.navigate])
 if nav.logout:

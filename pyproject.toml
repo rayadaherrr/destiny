@@ -8,7 +8,9 @@ dependencies = [
     "google-genai==3.3.0",
     "langfuse==5.1.0",
     "pydantic==2.14.2",
+    "pymongo==4.20.3",
     "python-dotenv==1.2.4",
+    "requests==2.34.2",
     "streamlit==1.63.0",
 ]
 

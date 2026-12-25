@@ -1,15 +1,17 @@
 """
-Eval: send every message in data/examples.jsonl to Gemini and check the answers.
+Eval: send every message in evals/extraction_cases.jsonl to Gemini and check the answers.
 
-Run with:  uv run python eval_extraction.py
+Run with:  uv run python evals/eval_extraction.py
 """
+
 import datetime
 import json
 from pathlib import Path
 
-from extraction import extract_request
+from destiny import tracing
+from destiny.extraction import extract_request
 
-EXAMPLES_FILE = Path(__file__).parent / "data" / "examples.jsonl"
+EXAMPLES_FILE = Path(__file__).parent / "extraction_cases.jsonl"
 
 
 def load_examples():
@@ -33,18 +35,19 @@ def same(got, expected):
     return got == expected
 
 
+tracing.setup()
 examples = load_examples()
 messages_ok = 0
 fields_ok = 0
 fields_total = 0
 
 for ex in examples:
-    short = ex["message"][:60]                  # keep the printout readable
+    short = ex["message"][:60]  # keep the printout readable
     fields_total += len(ex["expected"])
 
     try:
         request = extract_request(ex["message"])
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - a failed call is reported, and the eval goes on
         print(f"❌ {short}\n     Gemini call failed: {type(e).__name__}")
         continue
 

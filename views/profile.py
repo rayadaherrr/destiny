@@ -4,16 +4,17 @@ Profile page: your trip journal, your bio, and other travellers' journals.
 Same data and rules as before (all database work is in db.py). The page only
 gathers plain data for the journal component and handles the actions it sends.
 """
+
 import datetime
 
 import streamlit as st
 
-import db
-from tools import load_cities
-from suggest import suggest
+from destiny import store as db
+from destiny.catalog import load_cities
+from destiny.suggest import suggest
 from ui import components as ui
 
-KEY = "d-journal"   # the component's key: its actions are read from st.session_state[KEY]
+KEY = "d-journal"  # the component's key: its actions are read from st.session_state[KEY]
 
 cities = load_cities()
 by_id = {c.id: c for c in cities}
@@ -26,10 +27,24 @@ def city_info(city_id):
     """What a poster needs about a city (falls back gracefully for a city we no longer list)."""
     c = by_id.get(city_id)
     if c is None:
-        return {"id": city_id, "name": city_id.title(), "country": "", "lat": 0, "lon": 0,
-                "tags": [], "climate": {"summer": "mild"}}
-    return {"id": c.id, "name": c.name, "country": c.country, "lat": c.lat, "lon": c.lon,
-            "tags": list(c.tags), "climate": c.climate.model_dump()}
+        return {
+            "id": city_id,
+            "name": city_id.title(),
+            "country": "",
+            "lat": 0,
+            "lon": 0,
+            "tags": [],
+            "climate": {"summer": "mild"},
+        }
+    return {
+        "id": c.id,
+        "name": c.name,
+        "country": c.country,
+        "lat": c.lat,
+        "lon": c.lon,
+        "tags": list(c.tags),
+        "climate": c.climate.model_dump(),
+    }
 
 
 def profile_data(user_id, own):
@@ -37,17 +52,24 @@ def profile_data(user_id, own):
     stats = db.user_stats(user_id)
     trips = []
     for trip in db.user_trips(user_id):
-        trips.append({
-            "id": trip["id"],
-            "city": city_info(trip["city_id"]),
-            "rating": trip["rating"],
-            "review": trip["review"],
-            "start_date": trip["start_date"],
-            "end_date": trip["end_date"],
-            "budget_eur": trip["budget_eur"] if own else None,   # amounts are private: only you see what you spent
-        })
+        trips.append(
+            {
+                "id": trip["id"],
+                "city": city_info(trip["city_id"]),
+                "rating": trip["rating"],
+                "review": trip["review"],
+                "start_date": trip["start_date"],
+                "end_date": trip["end_date"],
+                "budget_eur": trip["budget_eur"]
+                if own
+                else None,  # amounts are private: only you see what you spent
+            }
+        )
     return {
-        "id": user["id"], "username": user["username"], "bio": user["bio"], "own": own,
+        "id": user["id"],
+        "username": user["username"],
+        "bio": user["bio"],
+        "own": own,
         "stats": {"trips": stats["trips"], "cities": stats["cities"], "avg_rating": stats["avg_rating"]},
         "trips": trips,
     }
@@ -86,7 +108,10 @@ def on_log():
         flash("warn", "The amount spent can't be negative.", nonce)
     else:
         db.add_trip(
-            my_id, city_id, rating, (form.get("review") or "").strip()[:500],
+            my_id,
+            city_id,
+            rating,
+            (form.get("review") or "").strip()[:500],
             start.isoformat() if start else None,
             end.isoformat() if end else None,
             budget,
@@ -97,7 +122,7 @@ def on_log():
 def on_delete():
     action = ui.value(KEY, "delete") or {}
     if action.get("trip_id") is not None:
-        db.delete_trip(my_id, int(action["trip_id"]))   # db.delete_trip only deletes your own trips
+        db.delete_trip(my_id, int(action["trip_id"]))  # db.delete_trip only deletes your own trips
 
 
 def on_bio():
@@ -106,7 +131,7 @@ def on_bio():
 
 
 def on_traveller():
-    pass   # the selected traveller is a state value: it is read below
+    pass  # the selected traveller is a state value: it is read below
 
 
 # ------------------------------------------------------------ render
@@ -127,5 +152,8 @@ ui.journal(
         "traveller_id": picked,
         "traveller": profile_data(picked, own=False) if picked else None,
     },
-    on_log=on_log, on_delete=on_delete, on_bio=on_bio, on_traveller=on_traveller,
+    on_log=on_log,
+    on_delete=on_delete,
+    on_bio=on_bio,
+    on_traveller=on_traveller,
 )
