@@ -7,10 +7,9 @@ gathers plain data for the journal component and handles the actions it sends.
 import datetime
 
 import streamlit as st
-
-import db
-from tools import load_cities
-from suggest import suggest
+from destiny import store as db
+from destiny.catalog import load_cities
+from destiny.suggest import suggest
 from ui import components as ui
 
 KEY = "d-journal"   # the component's key: its actions are read from st.session_state[KEY]
