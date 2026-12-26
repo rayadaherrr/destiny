@@ -330,3 +330,9 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Failed twice: `log-future`.** "Log my trip to Paris next week, 5 stars" was saved (3 trips left, expected 2). Likely cause: the agent called `log_trip` without dates, so the "no future dates" check in code had nothing to check.
 - **Bug in the eval script (Windows only):** the second run crashed with `PermissionError: [WinError 32]`, because `fresh_user()` deleted `eval.db` while the SQLite connection from the previous run was still open. Mac and Linux allow that; Windows doesn't. Fix: a new database file per run (`eval-<uuid>.db`) and `TemporaryDirectory(ignore_cleanup_errors=True)`. The test cases and expected answers were not changed.
 - **Next:** fix `log-future` on the agent side, not in the test.
+
+### Step 31 – Fix: the agent logged a trip that hadn't happened yet (branch `eval-runs`)
+- **Found by:** the agent eval, case `log-future` failed twice (Step 30).
+- **Change:** clearer instructions in two places Gemini reads. In `destiny/prompts.py`: log a trip only when the traveller says they already took it; for a future trip ("next week", "tomorrow", "in May", "I'm going to"), don't call `log_trip`, say the journal is for trips already taken, and offer to search trips instead; never leave out dates the traveller gave. In `destiny/tools.py`: the `log_trip` description says it is never for a trip that hasn't happened yet. The test case was not changed.
+- **Retest:** `uv run pytest` → 54 passed. `evals/eval_agent.py` → **20/20** (was 18/20), `log-future` passed in both runs.
+- **Note:** this is a prompt fix, so it changes the odds, not a guarantee. If it fails again in a later run, add a rule in code (a required "already taken" field that `log_trip` checks).

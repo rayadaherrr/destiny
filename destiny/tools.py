@@ -279,7 +279,8 @@ TOOLS: dict[str, tuple[type[BaseModel], Callable[..., Result], str]] = {
         log_trip,
         (
             "Add a trip the user already took to their journal: city, rating 1-5, review, dates and "
-            "money spent."
+            "money spent. Never for a trip that has not happened yet (next week, in May): that is a "
+            "plan, not a journal entry."
         ),
     ),
     "delete_trip": (
