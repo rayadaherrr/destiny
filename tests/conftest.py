@@ -9,6 +9,8 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from destiny import config, store
 
+config.STORE = "sqlite"  # the tests never reach Atlas, whatever .env says
+
 # The process's one Langfuse client, made before any test, keeps every trace in MEMORY.
 # tracing.setup(), which the app runs, asks for the same key, so it gets this client.
 os.environ.pop("LANGFUSE_TRACING_ENABLED", None)  # whatever .env says: the tests read the traces

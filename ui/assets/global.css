@@ -115,3 +115,6 @@ html.d-reduced .d-curtain { display: none; }
 .st-key-d-chat [data-testid="stCaptionContainer"] { color: var(--muted); font: 400 12px/1.5 var(--mono); }
 [data-testid="stBottom"] > div { background: var(--paper) !important; }
 [data-testid="stChatInput"] { border-radius: 14px; border: 1px solid var(--line-strong); background: var(--paper-2); }
+
+/* ---------------------------------------------------------------- delete account (profile page) */
+.st-key-d-danger { max-width: 920px; margin: 0 auto; padding: 40px var(--pad) 60px; }

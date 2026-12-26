@@ -5,6 +5,8 @@ Setting                       Values; default                    What it does
 GOOGLE_API_KEY                a key; none                        needed for every model call
 MODEL                         a model id; gemini-3.5-flash-lite  the model the agent and the finder use
 DESTINY_DB                    a path; destiny.db                 the SQLite file with users and trips
+DESTINY_STORE                 sqlite, mongo; sqlite              mongo: users and trips live in MongoDB Atlas
+MONGODB_URI                   a connection string; none          the Atlas cluster, needed with DESTINY_STORE=mongo
 LANGFUSE_PUBLIC_KEY           a key; none                        with the secret key: tracing on
 LANGFUSE_SECRET_KEY           a key; none                        with the public key: tracing on
 LANGFUSE_TRACING_ENABLED      true, false; true                  false: no tracing, even with keys
@@ -38,6 +40,9 @@ API_KEY = os.getenv("GOOGLE_API_KEY", "")
 MODEL = os.getenv("MODEL", "gemini-3.5-flash-lite")
 
 DB_FILE = ROOT / os.getenv("DESTINY_DB", "destiny.db")  # relative to ROOT
+STORE = os.getenv("DESTINY_STORE", "sqlite").lower()  # where users and trips are kept: sqlite or mongo
+MONGODB_URI = os.getenv("MONGODB_URI", "")  # never in Git: in .env, or in the host's secrets
+MONGODB_DB = os.getenv("MONGODB_DB", "destiny")  # the database's name inside the Atlas cluster
 
 MAX_ROUNDS = 8  # tool rounds for one message, before the agent stops and says so
 MAX_MESSAGE_CHARS = 1000  # longest chat or finder message, checked on the server too

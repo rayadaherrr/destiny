@@ -347,3 +347,16 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Change:** clearer instructions in two places Gemini reads. In `destiny/prompts.py`: log a trip only when the traveller says they already took it; for a future trip ("next week", "tomorrow", "in May", "I'm going to"), don't call `log_trip`, say the journal is for trips already taken, and offer to search trips instead; never leave out dates the traveller gave. In `destiny/tools.py`: the `log_trip` description says it is never for a trip that hasn't happened yet. The test case was not changed.
 - **Retest:** `uv run pytest` → 54 passed. `evals/eval_agent.py` → **20/20** (was 18/20), `log-future` passed in both runs.
 - **Note:** this is a prompt fix, so it changes the odds, not a guarantee. If it fails again in a later run, add a rule in code (a required "already taken" field that `log_trip` checks).
+
+
+### Step 32 – Users and trips in MongoDB Atlas (branch `mongo-store`)
+- **Why:** Streamlit Community Cloud does not keep the app's files when it restarts, so `destiny.db` would be lost online (Step 21).
+- **Change:** `destiny/store.py` keeps the same functions but works with two stores, chosen by `DESTINY_STORE` in `.env` (`destiny/config.py`): `sqlite` (the file, the default) or `mongo` (Atlas, at `MONGODB_URI`). Collections `users`, `trips` and `counters`; ids come from a counter and are never reused, like SQLite's AUTOINCREMENT; a unique index on `username`. Every function returns plain dicts, so the tools and pages did not change. `tests/conftest.py` forces `sqlite`, so the tests never reach Atlas.
+- **Migration:** `scripts/migrate_to_mongo.py` copied the file's data once: 12 users and 8 trips, ids kept, counters set after the highest id.
+- **Problem:** `SSL handshake failed … TLSV1_ALERT_INTERNAL_ERROR`. Cause: Atlas only accepts listed IP addresses, and the laptop's address changes. Fix: Network Access → `0.0.0.0/0`, which the deployed app also needs; the database is still protected by its user and password.
+- **Test:** ruff, mypy, `pytest` (54 passed). In the app with `DESTINY_STORE=mongo`: new account → log a trip → log out and in → restart the app: the trip is still there.
+
+### Step 33 – Delete my account (branch `delete-account`)
+- **Why:** privacy: users can erase their data (proposal, privacy section).
+- **Change:** `store.delete_user()` deletes the user's trips first, then the user (children before parent, so no trips are left without an owner), in both stores. On the Profile page, a "Delete my account" section: the button only works after the user types their username, because it can't be undone. It is not a tool: the agent can never delete an account.
+- **Test:** 3 new tests in `tests/test_store.py` (the user and their trips are gone; another user's trips stay; the username can be reused with a new id) → 57 passed. In the app on Atlas: deleted the test account → back at the login page → logging in again fails.
