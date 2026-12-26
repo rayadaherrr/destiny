@@ -10,6 +10,7 @@ pages never know which one is in use.
 
 import hashlib
 import hmac
+import json
 import os
 import sqlite3
 from typing import Any
@@ -61,6 +62,7 @@ def init_db() -> None:
     if using_mongo():
         mongo("users").create_index("username", unique=True)  # two users can't share a name
         mongo("trips").create_index("user_id")  # finding one user's trips stays fast
+        mongo("plans").create_index("user_id")
         return
     with connect() as conn:
         conn.execute("""
@@ -82,6 +84,15 @@ def init_db() -> None:
                 rating     INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
                 review     TEXT NOT NULL DEFAULT '',
                 budget_eur REAL
+            )""")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS plans (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id    INTEGER NOT NULL REFERENCES users(id),
+                city_id    TEXT NOT NULL,
+                start_date TEXT,
+                end_date   TEXT,
+                checked    TEXT NOT NULL DEFAULT '[]'
             )""")
 
 
@@ -185,13 +196,15 @@ def update_bio(user_id: int, bio: str) -> None:
 
 
 def delete_user(user_id: int) -> None:
-    """Delete a user and every trip they logged. It can't be undone: the page asks first."""
+    """Delete a user and every trip and plan they made. It can't be undone: the page asks first."""
     if using_mongo():
         mongo("trips").delete_many({"user_id": user_id})
+        mongo("plans").delete_many({"user_id": user_id})
         mongo("users").delete_one({"_id": user_id})
         return
     with connect() as conn:
         conn.execute("DELETE FROM trips WHERE user_id = ?", (user_id,))
+        conn.execute("DELETE FROM plans WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
 
 
@@ -278,3 +291,78 @@ def user_stats(user_id: int) -> dict[str, Any]:
         "cities": len({trip["city_id"] for trip in trips}),
         "avg_rating": sum(ratings) / len(ratings) if ratings else None,
     }
+
+
+# ------------------------------------------------------------ plans (trips the user is planning)
+PLAN_FIELDS = ("user_id", "city_id", "start_date", "end_date", "checked")
+
+
+def plan_row(plan: dict[str, Any]) -> Row:
+    """A plan in the same shape from both stores: "id", and "checked" as a list of item names."""
+    if "_id" in plan:  # from Atlas
+        return {"id": plan["_id"], **{field: plan.get(field) for field in PLAN_FIELDS}}
+    return {**plan, "checked": json.loads(plan["checked"])}  # SQLite keeps the list as JSON text
+
+
+def add_plan(user_id: int, city_id: str, start_date: str | None = None, end_date: str | None = None) -> int:
+    """Saves one planned trip, with nothing ticked yet, and returns its new id."""
+    if using_mongo():
+        plan_id = next_id("plans")
+        mongo("plans").insert_one(
+            {
+                "_id": plan_id,
+                "user_id": user_id,
+                "city_id": city_id,
+                "start_date": start_date,
+                "end_date": end_date,
+                "checked": [],
+            }
+        )
+        return plan_id
+    with connect() as conn:
+        cur = conn.execute(
+            "INSERT INTO plans (user_id, city_id, start_date, end_date) VALUES (?, ?, ?, ?)",
+            (user_id, city_id, start_date, end_date),
+        )
+        assert cur.lastrowid is not None
+        return cur.lastrowid
+
+
+def user_plans(user_id: int) -> list[Row]:
+    """The user's plans, newest first."""
+    if using_mongo():
+        return [plan_row(doc) for doc in mongo("plans").find({"user_id": user_id}).sort("_id", DESCENDING)]
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM plans WHERE user_id = ? ORDER BY id DESC", (user_id,)).fetchall()
+    return [plan_row(dict(row)) for row in rows]
+
+
+def get_plan(user_id: int, plan_id: int) -> Row | None:
+    """One of this user's plans, or None. Another user's plan is never returned."""
+    if using_mongo():
+        doc = mongo("plans").find_one({"_id": plan_id, "user_id": user_id})
+        return plan_row(doc) if doc else None
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM plans WHERE id = ? AND user_id = ?", (plan_id, user_id)).fetchone()
+    return plan_row(dict(row)) if row else None
+
+
+def set_plan_checked(user_id: int, plan_id: int, checked: list[str]) -> None:
+    """Replace the plan's ticked checklist items. Only the owner's plan changes."""
+    if using_mongo():
+        mongo("plans").update_one({"_id": plan_id, "user_id": user_id}, {"$set": {"checked": checked}})
+        return
+    with connect() as conn:
+        conn.execute(
+            "UPDATE plans SET checked = ? WHERE id = ? AND user_id = ?",
+            (json.dumps(checked), plan_id, user_id),
+        )
+
+
+def delete_plan(user_id: int, plan_id: int) -> bool:
+    """Only the owner's plan is deleted. True if one was."""
+    if using_mongo():
+        return mongo("plans").delete_one({"_id": plan_id, "user_id": user_id}).deleted_count > 0
+    with connect() as conn:
+        cur = conn.execute("DELETE FROM plans WHERE id = ? AND user_id = ?", (plan_id, user_id))
+        return cur.rowcount > 0

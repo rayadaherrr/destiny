@@ -50,6 +50,7 @@ if user is None:  # the account no longer exists (e.g. the database was reset)
 PAGES = {
     "profile": st.Page("views/profile.py", title="Profile", url_path="profile", default=True),
     "finder": st.Page("views/trip_finder.py", title="Trip finder", url_path="finder"),
+    "plans": st.Page("views/plans.py", title="My plans", url_path="plans"),
     "chat": st.Page("views/chat.py", title="Assistant", url_path="assistant"),
 }
 current = st.navigation(list(PAGES.values()), position="hidden")
