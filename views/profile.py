@@ -157,3 +157,19 @@ ui.journal(
     on_bio=on_bio,
     on_traveller=on_traveller,
 )
+
+
+# ------------------------------------------------------------ delete account
+# The user can erase their data (GDPR). Not a tool: the agent can never delete an account.
+with st.container(key="d-danger"), st.expander("Delete my account"):
+    st.write(
+        "This deletes your account and every trip you logged. It can't be undone. "
+        "Type your username to confirm."
+    )
+    me = db.get_user(my_id)
+    typed = st.text_input("Your username", key="delete-confirm")
+    confirmed = me is not None and typed.strip().lower() == me["username"]
+    if st.button("Delete my account and my trips", type="primary", disabled=not confirmed):
+        db.delete_user(my_id)
+        st.session_state.clear()  # logged out: the app shows the login page
+        st.rerun()

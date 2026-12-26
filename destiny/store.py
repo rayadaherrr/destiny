@@ -184,6 +184,17 @@ def update_bio(user_id: int, bio: str) -> None:
         conn.execute("UPDATE users SET bio = ? WHERE id = ?", (bio, user_id))
 
 
+def delete_user(user_id: int) -> None:
+    """Delete a user and every trip they logged. It can't be undone: the page asks first."""
+    if using_mongo():
+        mongo("trips").delete_many({"user_id": user_id})
+        mongo("users").delete_one({"_id": user_id})
+        return
+    with connect() as conn:
+        conn.execute("DELETE FROM trips WHERE user_id = ?", (user_id,))
+        conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+
+
 # ------------------------------------------------------------ trips
 def trip_row(doc: dict[str, Any]) -> Row:
     """An Atlas trip in the same shape as a SQLite row: the id is called "id", not "_id"."""
