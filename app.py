@@ -67,4 +67,5 @@ if nav.logout:
     st.rerun()
 
 current.run()
-ui.footer(page_id, [c.name for c in cities if c.id != "lisbon"])
+if page_id != "chat":  # the chat page sticks to the bottom; the footer there would hide the conversation
+    ui.footer(page_id, [c.name for c in cities])
