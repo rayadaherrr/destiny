@@ -118,3 +118,7 @@ html.d-reduced .d-curtain { display: none; }
 
 /* ---------------------------------------------------------------- delete account (profile page) */
 .st-key-d-danger { max-width: 920px; margin: 0 auto; padding: 40px var(--pad) 60px; }
+
+/* ---------------------------------------------------------------- my plans page (native Streamlit) */
+.st-key-d-plans { max-width: 920px; margin: 0 auto; padding: clamp(110px, 16vh, 170px) var(--pad) 80px; }
+.st-key-d-plans [data-testid="stVerticalBlock"] { gap: 18px !important; }
