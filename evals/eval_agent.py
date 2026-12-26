@@ -13,6 +13,7 @@ Each set is appended to evals/agent_results.md with its date and model.
 import argparse
 import datetime
 import json
+import uuid
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -25,8 +26,7 @@ RESULTS = HERE / "agent_results.md"
 
 
 def fresh_user(folder: Path) -> int:
-    config.DB_FILE = folder / "eval.db"
-    config.DB_FILE.unlink(missing_ok=True)  # every run starts from the same two trips
+    config.DB_FILE = folder / f"eval-{uuid.uuid4().hex}.db"  # a new file every run: Windows can't delete a file that i still open
     store.init_db()
     user_id, _ = store.create_user("ana", "secret123")
     assert user_id is not None
@@ -91,7 +91,7 @@ def main() -> None:
     cases = [json.loads(line) for line in CASES.read_text(encoding="utf-8").splitlines() if line.strip()]
     passed: dict[str, int] = {}
     not_graded = 0
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for case in cases:
             passed[case["id"]] = 0
             for run in range(1, runs + 1):

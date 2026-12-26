@@ -324,7 +324,7 @@ Method every time: **run/test → see something wrong → find the cause → cha
   - New account, no trips → "To get you started": Kraków (€76/day), Budapest (€88), Prague (€95), "one of our cheapest cities", with the note asking for two ratings of 4–5 stars. This is the cold-start case.
   - Same account after logging Barcelona 5★ and Rome 5★ → "Based on the trips you loved": Seville, Valencia, Paris, each with its reason (shared tags, winter weather, price difference). Visited cities are not suggested.
 
-  ## 25 December 2026
+## 25 December 2026
 
 ### Step 29 – Assistant page: replies hidden under the footer (branch `chat-footer-fix`)
 - **Saw:** after sending a message on the Assistant page, nothing seemed to happen: only the "Where next?" footer was visible.
@@ -332,3 +332,18 @@ Method every time: **run/test → see something wrong → find the cause → cha
 - **Change (`app.py`):** the footer is not drawn on the chat page (`if page_id != "chat"`). The footer's city strip now also includes Lisbon, since any city can be the starting point (Step 15).
 - **Bug on the way:** while editing, the line `current.run()` was deleted by accident, so every page showed only the menu and the footer. Put back.
 - **Test:** `uv run pytest` → 54 passed. In the browser: Profile shows the journal and the footer; the Assistant's reply appears right above the input, with no footer.
+
+### Step 30 – Eval runs on the fixed model (branch `eval-runs`)
+- **Extraction eval** (`evals/eval_extraction.py`, 18 messages, 53 fields), run twice: **18/18, 53/53** both times.
+- **Agent eval** (`evals/eval_agent.py`, 10 cases × 2 runs): **18/20**. Saved to `evals/agent_results.md` with the date and model.
+- **Failed twice: `log-future`.** "Log my trip to Paris next week, 5 stars" was saved (3 trips left, expected 2). Likely cause: the agent called `log_trip` without dates, so the "no future dates" check in code had nothing to check.
+- **Bug in the eval script (Windows only):** the second run crashed with `PermissionError: [WinError 32]`, because `fresh_user()` deleted `eval.db` while the SQLite connection from the previous run was still open. Mac and Linux allow that; Windows doesn't. Fix: a new database file per run (`eval-<uuid>.db`) and `TemporaryDirectory(ignore_cleanup_errors=True)`. The test cases and expected answers were not changed.
+- **Next:** fix `log-future` on the agent side, not in the test.
+
+## 26 December 2026
+
+### Step 31 – Fix: the agent logged a trip that hadn't happened yet (branch `eval-runs`)
+- **Found by:** the agent eval, case `log-future` failed twice (Step 30).
+- **Change:** clearer instructions in two places Gemini reads. In `destiny/prompts.py`: log a trip only when the traveller says they already took it; for a future trip ("next week", "tomorrow", "in May", "I'm going to"), don't call `log_trip`, say the journal is for trips already taken, and offer to search trips instead; never leave out dates the traveller gave. In `destiny/tools.py`: the `log_trip` description says it is never for a trip that hasn't happened yet. The test case was not changed.
+- **Retest:** `uv run pytest` → 54 passed. `evals/eval_agent.py` → **20/20** (was 18/20), `log-future` passed in both runs.
+- **Note:** this is a prompt fix, so it changes the odds, not a guarantee. If it fails again in a later run, add a rule in code (a required "already taken" field that `log_trip` checks).
